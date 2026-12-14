@@ -1,0 +1,21 @@
+{
+  "cards": [
+    {
+      "pseudonym": "g4_card_1",
+      "device_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "device_capability": [
+        12,
+        0
+      ],
+      "total_memory_bytes": 101974081536,
+      "multi_processor_count": 188,
+      "torch_version": "2.14.1+cu130",
+      "torch_cuda_version": "13.0",
+      "cublaslt_version": 130101,
+      "transformers_version": "5.24.1",
+      "datasets_version": "5.0.1",
+      "standalone_ext_so_sha256": "9b365630e77f1c58d3ba2dfbc468808d8dceb3050ecd40971783a4d4e72e377e",
+      "dw_epilogue_main_4096": "native_fp32"
+    }
+  ]
+}

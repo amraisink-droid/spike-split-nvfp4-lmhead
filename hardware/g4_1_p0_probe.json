@@ -1,0 +1,45 @@
+{
+  "utc": "2026-12-14T17:13:32Z",
+  "device_pseudonym": "g4_card_1",
+  "device_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "device_capability": [
+    12,
+    0
+  ],
+  "total_memory_bytes": 101974081536,
+  "multi_processor_count": 188,
+  "torch_version": "2.14.1+cu130",
+  "torch_cuda_version": "13.0",
+  "cublaslt_version": 130101,
+  "transformers_version": "5.24.1",
+  "datasets_version": "5.0.1",
+  "standalone_ext": {
+    "so_name": "spike_split_nvfp4_sm120a_ext.so",
+    "so_bytes": 744112,
+    "so_sha256": "6a74b9ec6ceee77e50e85eef9863c3e79763a1a4b433819548fe25dc1199bd89",
+    "build_s": 0.04
+  },
+  "model": {
+    "repo_id": "Qwen/Qwen3-0.6B-Base",
+    "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+    "hidden_size": 1024,
+    "vocab_size": 151936,
+    "num_hidden_layers": 28,
+    "tie_word_embeddings": true,
+    "actual_tied": true,
+    "total_params": 596049920,
+    "nonfinite_params": [],
+    "weight_fingerprint_sha256": "eb58798b44df71c06c97ab4e0dbf8e6b88fc7442479c24fb5faecd5e94197b92",
+    "config_sha256": "504a6b58c4271583724e66584b6b7698aea18450209df6b2f7582df0e89cee59",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  },
+  "nvfp4_plans": {
+    "dW_151936x1024x4096_native_fp32": true,
+    "dW_151936x1024x2048_native_fp32": true,
+    "dH_4096x1024x151936_native_fp32": true,
+    "dH_128x1024x151936_native_fp32": true,
+    "dw_epilogue_main_4096": "native_fp32",
+    "dh_epilogue_main_4096": "native_fp32"
+  },
+  "nvidia_smi_gpu_csv": "0, REDACTED_UUID_g4_card_1, NVIDIA RTX PRO 6000 Blackwell Server Edition, 00000000:05:00.0, 97887 MiB, 565 MiB, 580.82.07, 2355 MHz, 12481 MHz, 90.83 W, 600.00 W, 38, Disabled"
+}

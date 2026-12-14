@@ -1,0 +1,92 @@
+{
+  "protocol": "NS-Tau-P415-G4-v0.4-Public-Qwen3-Res2",
+  "supersedes_negative_pilot": "studies/v031_1stage_pilot_negative",
+  "pair_id": "qwen3_06b_pair_002_res2_single_g4_seed20261214",
+  "state_mode": "weight_restart_fresh_opt",
+  "cutoff_utc": "2026-12-15T12:00:00Z",
+  "registered_protocol_sha256": "3c20ac834b23ee462df7efb537d8a99ab278651e3636c7c2a03fa7bc0ac73b10",
+  "arm_mapping_commit_sha256": "365f0be3f86ab2777f8be2e1fc9332a707c02214f9a3c256904a0a29f1f77a5b",
+  "c0": {
+    "public_hf_repo": "Qwen/Qwen3-0.6B-Base",
+    "public_hf_revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+    "weight_sha256": "eb58798b44df71c06c97ab4e0dbf8e6b88fc7442479c24fb5faecd5e94197b92",
+    "full_state_sha256": "N/A_weight_restart_fresh_opt_public_base_checkpoint",
+    "spec_sha256": "504a6b58c4271583724e66584b6b7698aea18450209df6b2f7582df0e89cee59"
+  },
+  "sources": {
+    "source_files_sha256": {
+      "csrc/spike_split_nvfp4.cuh": "874d8246fff1787eb42fab9e8809b149e54e3e61548a87453f97501f8c16145d",
+      "csrc/launch.h": "79b99c6fe89612ef3575f7c3f52ef7aaea9442c6fb9c7d09ccf585c43abe791c",
+      "csrc/launch.cu": "2a0ec4c341de29d857cf62c1d673ee8c9bd80f46abb9d06ee56d092bc9baf9ec",
+      "csrc/bindings.cpp": "31c554e620e2f8d8e17139f97ac3b8bd4abd0b76582b60f410d9e091a45e3b42",
+      "spike_split_lmhead/__init__.py": "f09f869300d25dcc575602d6949321e93472cbfdee466ac13c3000c86949dbfb",
+      "spike_split_lmhead/ops.py": "379352bd899fb8d80591021759efa7882f7459a0daac98beddf1b95f085f0fcd",
+      "spike_split_lmhead/adapter.py": "891f8e67b5a705871bf7535e5a5388c83aa6ac2d8b1214f845152f0703c41c44",
+      "scripts/prepare_public_data.py": "be49cdbfca785fa29fbd99ce5ba109ce279347b3edf914b7c648f5edb104585f",
+      "scripts/run_p1_gates.py": "4216d210749fb8db2c14c7708bfaea75b583baa3f0e7acf640cbd3664a51dc1e",
+      "scripts/run_timing_abba.py": "b736868f6df72d88c694f2cd010f55b4b7d7537b35497b6788b20fceed945239",
+      "scripts/run_paired_train.py": "7c53df07206d11ef138bc36a0e0800fde968f94c98c8a235742ef5cb38937ab3",
+      "scripts/run_eval_bf16.py": "035f1711acbef8c91a6f422cae77d0a338388fb3bae7ae2306eefd2567ef979a",
+      "scripts/verify_synthetic.py": "b0fede37cf238b414387ae9b2d1e08468b057789f30972b9da4c90a78b6d7a9a"
+    },
+    "adapter_sha256": "891f8e67b5a705871bf7535e5a5388c83aa6ac2d8b1214f845152f0703c41c44",
+    "evaluator_sha256": "035f1711acbef8c91a6f422cae77d0a338388fb3bae7ae2306eefd2567ef979a",
+    "kernel_binary_sha256": "6a74b9ec6ceee77e50e85eef9863c3e79763a1a4b433819548fe25dc1199bd89"
+  },
+  "data": {
+    "shards_manifest_sha256": "b9ab1ae4d17fa0e042209024bdce61cfb19d9f03f4309d0c38a7642f8566ac2e",
+    "sampler_plan_sha256": "ca66e791ecec5fdac81789b5f44600b579225e89616ef4965b830b7cd870433f",
+    "heldout_sha256": "a51342254bc7cb5923fce051bd90c35395b7dabeddd14ce5455c9c6a46f036b2",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  },
+  "execution": {
+    "images": [
+      "blackwell-g4-torch2.14.1+cu130-cu13.0-tf5.24.1"
+    ],
+    "hardware_manifest_sha256": "a263d806664d552ad902dd110037a693401b2c53869ba7ec6d2ad3d807a0716d",
+    "N": 16384,
+    "D": 1024,
+    "V": 151936,
+    "chunk": 4096,
+    "GA": 8,
+    "micro_batch": 8,
+    "seq_len": 2048,
+    "valid_tokens_per_update": 131072,
+    "target_updates": 488,
+    "target_valid_tokens": 63963136,
+    "seed_pair": 20261214
+  },
+  "policy": {
+    "schedule_sha256": "5942bf30890a3e4b65fb1679785c01e1327bb1b1e7dbda72851605dd6d27f565",
+    "schedule_content_sha256": "0a40af24f6f4ae3f31e65305b46d427ab9144d5b36644cd2fdb525996751f36c",
+    "thresholds_sha256": "3dd33f1071264be38fe6763b90b79392de12e19058f5bb2988f5ee372e0b6d2b",
+    "primary_metric": "nats_per_token",
+    "dw_epilogue": "native_fp32",
+    "dh_epilogue": "native_fp32",
+    "max_new_valid_tokens": 64000000,
+    "max_minutes_per_arm": 60.0,
+    "arm_b_fixed_flags": {
+      "zero_sum_renorm": true,
+      "independent_dw_zerosum": true,
+      "use_sr": true,
+      "apply_h16": false,
+      "residual_w_stage2": true,
+      "direct_grad_accum": false
+    },
+    "expected_arm_b_roles_per_chunk": [
+      "dH_w0",
+      "dH_w1",
+      "dW"
+    ],
+    "expected_arm_a_roles_per_chunk": [
+      "dH",
+      "dW"
+    ]
+  },
+  "signoff": {
+    "operator": "antigravity-executor",
+    "independent_reviewer": "gemini-4-neon (reasoning_effort=medium)",
+    "locked_utc": "2026-12-14T17:15:31Z",
+    "r0_status": "PENDING_R0_REVIEW"
+  }
+}

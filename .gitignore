@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.pt
+*.pt.tmp
+*.bin
+*.npz
+.DS_Store
+*.log
+build/
+dist/
+*.egg-info/

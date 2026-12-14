@@ -1,0 +1,109 @@
+{
+  "fmt": "spike_split_public_dataset_manifest_v1",
+  "utc": "2026-12-14T17:06:52Z",
+  "tokenizer_repo": "Qwen/Qwen3-0.6B-Base",
+  "tokenizer_revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+  "eos_token_id": 151643,
+  "dtype": "uint32_le",
+  "train": {
+    "filename": "train_fineweb_edu.u32.bin",
+    "tokens": 70002670,
+    "docs": 66926,
+    "utf8_bytes_full_slice": 324623949,
+    "utf8_bytes_per_token_full_slice": 4.637308105533689,
+    "bytes": 280010680,
+    "sha256": "e30003107698dcc0461f4704b6d2635d573bd3d881312dd971e4ec8cb8c150a3",
+    "source": {
+      "repo": "HuggingFaceFW/fineweb-edu",
+      "config": "sample-10BT",
+      "split": "train",
+      "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+    }
+  },
+  "heldout_domains": {
+    "en_wiki": {
+      "filename": "val_en_wiki.u32.bin",
+      "tokens": 420391,
+      "docs": 204,
+      "utf8_bytes_full_slice": 1810784,
+      "utf8_bytes_per_token_full_slice": 4.307380510048978,
+      "bytes": 1681564,
+      "sha256": "1c111ac5c0248afb032837e628aecf3e51a446d71eb788ece7a19e6ab7d199aa",
+      "source": {
+        "repo": "Salesforce/wikitext",
+        "config": "wikitext-103-raw-v1",
+        "split": "test",
+        "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+        "splits": [
+          "test",
+          "validation"
+        ]
+      }
+    },
+    "en_web": {
+      "filename": "val_en_web.u32.bin",
+      "tokens": 420504,
+      "docs": 361,
+      "utf8_bytes_full_slice": 1967928,
+      "utf8_bytes_per_token_full_slice": 4.679926944809086,
+      "bytes": 1682016,
+      "sha256": "dc6d12479bfd7a95d9c216d3513c5a3143c1c407023dfb6e62cbf5ca6023f701",
+      "source": {
+        "repo": "HuggingFaceFW/fineweb-edu",
+        "config": "sample-10BT",
+        "split": "train",
+        "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+        "disjoint_after_train_docs": 67026
+      }
+    },
+    "code": {
+      "filename": "val_code.u32.bin",
+      "tokens": 420020,
+      "docs": 5175,
+      "utf8_bytes_full_slice": 1584334,
+      "utf8_bytes_per_token_full_slice": 3.772044188371982,
+      "bytes": 1680080,
+      "sha256": "68e523af39fdd36eeb99a1a06a3dc88a5c1ec45f1a4e84acb676a656185267ea",
+      "source": {
+        "repo": "flytech/python-codes-25k",
+        "config": null,
+        "split": "train",
+        "revision": "0ed98ff2a76c5d133d8c157b814189a5a17ebd20"
+      }
+    },
+    "math": {
+      "filename": "val_math.u32.bin",
+      "tokens": 420138,
+      "docs": 2223,
+      "utf8_bytes_full_slice": 1218511,
+      "utf8_bytes_per_token_full_slice": 2.9002637228720087,
+      "bytes": 1680552,
+      "sha256": "479ba217693e289066db3dc121fd93cc927f17600001681780e99a895bc3ef56",
+      "source": {
+        "repo": "openai/gsm8k",
+        "config": "main",
+        "split": "test",
+        "revision": "740312add88f781978c0658806c59bc2815b9866",
+        "splits": [
+          "test",
+          "train_prefix_for_eval_only"
+        ]
+      }
+    },
+    "zh": {
+      "filename": "val_zh.u32.bin",
+      "tokens": 427017,
+      "docs": 68,
+      "utf8_bytes_full_slice": 1680263,
+      "utf8_bytes_per_token_full_slice": 3.9348854963619715,
+      "bytes": 1708068,
+      "sha256": "52d510a5842d62b39d5973b3e52170a9990849aac01c894ddab7fd403d1f4973",
+      "source": {
+        "repo": "wikimedia/wikipedia",
+        "config": "20231101.zh",
+        "split": "train",
+        "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa"
+      }
+    }
+  }
+}

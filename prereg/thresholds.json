@@ -1,0 +1,63 @@
+{
+  "protocol": "NS-Tau-P415-G4-v0.4-Public-Qwen3-Res2",
+  "primary_metric": "nats_per_token",
+  "domain_weights": {
+    "en_wiki": 0.2,
+    "en_web": 0.2,
+    "code": 0.2,
+    "math": 0.2,
+    "zh": 0.2
+  },
+  "milestones_successful_updates": {
+    "0M": 0,
+    "8M": 61,
+    "16M": 122,
+    "32M": 244,
+    "64M": 488
+  },
+  "milestones_valid_tokens": {
+    "0M": 0,
+    "8M": 7995392,
+    "16M": 15990784,
+    "32M": 31981568,
+    "64M": 63963136
+  },
+  "p1_operator_gates": {
+    "ce_abs_err_formula": "2e-4 * max(1.0, abs(ref))",
+    "dH_rel_l2_max_per_regular_batch": 0.05,
+    "dH_cos_min_per_regular_batch": 0.995,
+    "dW_rel_l2_max_per_regular_batch": 0.05,
+    "dW_cos_min_per_regular_batch": 0.995,
+    "coherent_dh_bias_ratio_max_per_regular_batch": 0.08,
+    "coherent_dh_bias_must_not_exceed_arm_a": true,
+    "w_stage2_residual_rel_l2_max": 0.015,
+    "u1_full_trunk_grad_norm_rel_diff_max": 0.02,
+    "u1_global_596m_grad_cos_min": 0.98,
+    "u1_min_significant_layer_cos_ge_0.1pct_max_norm": 0.9,
+    "prestage_zerosum_max_rel_residual": 0.0001,
+    "negative_dispatch_must_reject": true,
+    "aa_save_reload_loss_tol": 0.0005,
+    "aa_save_reload_gn_tol": 0.005
+  },
+  "paired_quality_gates_nats_per_token": {
+    "endpoint_64m_conditional_closeness_mean_b_minus_a_max": 0.014,
+    "endpoint_64m_conditional_closeness_max_domain_b_minus_a": 0.056,
+    "quality_stop_two_consecutive_mean_delta_gt": 0.042,
+    "quality_stop_single_domain_delta_gt": 0.14,
+    "arm_a_vs_c0_sanity_two_consecutive_mean_gt": 0.042,
+    "arm_a_vs_c0_sanity_single_domain_gt": 0.14
+  },
+  "same_card_timing_gate": {
+    "min_blocks_per_card": 5,
+    "pattern": "odd=ABBA, even=BAAB",
+    "usable_speed_p50_ratio_b_over_a_min": 1.05,
+    "usable_speed_min_blocks_gt_1_per_card": 4
+  },
+  "hard_stop_rules": [
+    "any_nan_or_inf_loss_or_grad_or_param",
+    "any_b_training_fallback_or_wrong_dw_plan",
+    "any_missing_duplicate_or_wrong_role_dispatch_receipt",
+    "any_stale_cache_or_broken_tied_weight",
+    "any_arm_data_or_update_or_lr_drift"
+  ]
+}

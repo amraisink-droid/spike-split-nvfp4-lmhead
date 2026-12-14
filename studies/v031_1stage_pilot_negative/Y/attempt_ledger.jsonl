@@ -1,0 +1,2 @@
+{"utc": "2026-12-14T16:23:02Z", "event": "attempt_start", "pair_id": "qwen3_06b_pair_001_single_g4_seed20261214", "blind_arm_id": "Y", "attempt_id": "att_001_pilot8m", "device_pseudonym": "g4_card_1", "resume_snapshot": null, "start_successful_updates": 0, "target_updates": 61, "max_minutes": 60.0}
+{"utc": "2026-12-14T16:28:09Z", "event": "attempt_end", "blind_arm_id": "Y", "attempt_id": "att_001_pilot8m", "exit_code": 0, "exit_reason": "completed_target_updates", "successful_updates": 61, "committed_valid_tokens": 7995392}

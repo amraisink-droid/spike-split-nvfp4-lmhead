@@ -1,0 +1,80 @@
+{
+  "protocol": "NS-Tau-P415-G4-v0.3.1-Public-Qwen3-SingleG4",
+  "pair_id": "qwen3_06b_pair_001_single_g4_seed20261214",
+  "state_mode": "weight_restart_fresh_opt",
+  "cutoff_utc": "2026-12-15T06:00:00Z",
+  "registered_protocol_sha256": "fdec425725c8d7ae3e5c9f3b3fcecb81ac1d16af58ea2103977b80f510a3c9f1",
+  "arm_mapping_commit_sha256": "52d6e1564b3c599641496d424f4b931e8024d87b2a6c2ba6c53dc63522cfbdc2",
+  "c0": {
+    "public_hf_repo": "Qwen/Qwen3-0.6B-Base",
+    "public_hf_revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+    "weight_sha256": "eb58798b44df71c06c97ab4e0dbf8e6b88fc7442479c24fb5faecd5e94197b92",
+    "full_state_sha256": "N/A_weight_restart_fresh_opt_public_base_checkpoint",
+    "spec_sha256": "504a6b58c4271583724e66584b6b7698aea18450209df6b2f7582df0e89cee59"
+  },
+  "sources": {
+    "source_files_sha256": {
+      "csrc/spike_split_nvfp4.cuh": "6b316de48560565242d19a386b3117bdf46e604f0a3916e60b302885d3c4ca42",
+      "csrc/launch.h": "a6c8c1de5b2b4a76fe612ecaf0de7abefc07d203927356c4a647ea4fd8377705",
+      "csrc/launch.cu": "af584b80c2414f4f66388727c09a3a43f7cf4bab25627778470b70871be3c533",
+      "csrc/bindings.cpp": "81482090d89df68a08f4e052b99fd119c59b44db636b6dce3f84331091b9f5e7",
+      "spike_split_lmhead/__init__.py": "f09f869300d25dcc575602d6949321e93472cbfdee466ac13c3000c86949dbfb",
+      "spike_split_lmhead/ops.py": "b6af2e3ed81407545e3d4fe489d0c8eaebfdcafdd31014e6df3013e29719349a",
+      "spike_split_lmhead/adapter.py": "baae3e903c90196acb2a18a34228addd7ce3f6e4ada3aa7db3a9191d5a9fbdb0",
+      "scripts/prepare_public_data.py": "be49cdbfca785fa29fbd99ce5ba109ce279347b3edf914b7c648f5edb104585f",
+      "scripts/run_p1_gates.py": "304f4d53ade981036ca39d0602edb1dee2451b0f59491004878a4ec9f0036118",
+      "scripts/run_timing_abba.py": "dfc17cc2e11b42081f96d8d8bf21d05fff39c779b44f47841abec604580f949e",
+      "scripts/run_paired_train.py": "b7d7751c9277c4ede9ed8f4569aee4a3a9f79175ae457c14026f592a7dc015b3",
+      "scripts/run_eval_bf16.py": "035f1711acbef8c91a6f422cae77d0a338388fb3bae7ae2306eefd2567ef979a",
+      "scripts/verify_synthetic.py": "21b70e22fe2d2bed3d8030b675fd25ea1b05dfba01135d0aada394c325ac232b"
+    },
+    "adapter_sha256": "baae3e903c90196acb2a18a34228addd7ce3f6e4ada3aa7db3a9191d5a9fbdb0",
+    "evaluator_sha256": "035f1711acbef8c91a6f422cae77d0a338388fb3bae7ae2306eefd2567ef979a",
+    "kernel_binary_sha256": "9b365630e77f1c58d3ba2dfbc468808d8dceb3050ecd40971783a4d4e72e377e"
+  },
+  "data": {
+    "shards_manifest_sha256": "b9ab1ae4d17fa0e042209024bdce61cfb19d9f03f4309d0c38a7642f8566ac2e",
+    "sampler_plan_sha256": "ca66e791ecec5fdac81789b5f44600b579225e89616ef4965b830b7cd870433f",
+    "heldout_sha256": "a51342254bc7cb5923fce051bd90c35395b7dabeddd14ce5455c9c6a46f036b2",
+    "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  },
+  "execution": {
+    "images": [
+      "blackwell-g4-torch2.14.1+cu130-cu13.0-tf5.24.1"
+    ],
+    "hardware_manifest_sha256": "3d1c7ea5065f5ccfc36fa1b26be9c5317c9cac07c4ac396effa5c976d03f7309",
+    "N": 16384,
+    "D": 1024,
+    "V": 151936,
+    "chunk": 4096,
+    "GA": 8,
+    "micro_batch": 8,
+    "seq_len": 2048,
+    "valid_tokens_per_update": 131072,
+    "target_updates": 488,
+    "target_valid_tokens": 63963136,
+    "seed_pair": 20261214
+  },
+  "policy": {
+    "schedule_sha256": "5942bf30890a3e4b65fb1679785c01e1327bb1b1e7dbda72851605dd6d27f565",
+    "schedule_content_sha256": "0a40af24f6f4ae3f31e65305b46d427ab9144d5b36644cd2fdb525996751f36c",
+    "thresholds_sha256": "1b9c932cfa6bd7c2868dcabd924c29b105e9fce55f18147c3ca18cb508699889",
+    "primary_metric": "nats_per_token",
+    "dw_epilogue": "native_fp32",
+    "max_new_valid_tokens": 64000000,
+    "max_minutes_per_arm": 60.0,
+    "arm_b_fixed_flags": {
+      "zero_sum_renorm": true,
+      "independent_dw_zerosum": true,
+      "use_sr": true,
+      "apply_h16": false,
+      "direct_grad_accum": false
+    }
+  },
+  "signoff": {
+    "operator": "antigravity-executor",
+    "independent_reviewer": "gemini-4-neon (reasoning_effort=medium)",
+    "locked_utc": "2026-12-14T16:10:05Z",
+    "r0_status": "PENDING_R0_REVIEW"
+  }
+}
