@@ -33,7 +33,7 @@ y = torch.randint(0, V, (N,), device="cuda", dtype=torch.int64)
 
 # 1) Recommended training operator: 2-Stage Residual NVFP4 (3.93x head speedup, -6.73 GB VRAM)
 nvfp4_cache = LMHeadWeightCache(mode="nvfp4_spike_split", residual_w_stage2=True)
-nvfp4_cache.refresh(W)  # call once per optimizer.step() (~0.15 ms)
+nvfp4_cache.refresh(W)  # call once per optimizer.step() (2.30 ms/step at V=151,936, D=1024; 0.29 ms/microbatch at GA=8)
 loss = compute_universal_lm_head_ce(
     h, W, y,
     mode="nvfp4_spike_split",
@@ -103,7 +103,7 @@ Comparing all three low-precision training variants (`v0.3.1` archived negative 
 | **2-Stage Residual `NVFP4` (`v0.4`)** | **`0.87%`** | `0.014` (`cos 0.9999`) | **`0.0379–0.0529`** (`< BF16`) | **`1.0015`** (`+0.15%`) | **`+0.000735`** | **`-0.003340`** (tracks BF16 within noise) | **`3.931x`** |
 | Chunked `BF16` Reference | `0.23%` | `0.0044` | `0.0600–0.0861` | `1.0000` | `0.000000` | `0.000000` | `1.000x` |
 
-Even though the separate 1-stage `UE8M0-MXFP8` arm had `>2x` lower per-token `dH` error (`0.65%` vs `1.4%`), `5x` lower `dW` error (`0.58%` vs `3.1%`), and `7.75e-8` / `7.18e-8` decoded FP64 dual zero-sum residuals, it missed the original `v0.4` coherent-`dH` bias gate across all three diagnostic batches (`0.0874–0.1049`; threshold relaxed solely to continue engineering verification) and drifted `+0.029572 nats/tok` over `488` updates (zero NaNs, `31,232` native-FP32 `VEC32_UE8M0` GEMMs, `27,638 tok/s` mean). By cutting static `W` error to `0.87%` via a `~0.15 ms` step-cached residual stage, **2-Stage Residual `NVFP4` outperformed 1-stage `UE8M0-MXFP8` in this study on both measured training throughput (`3.931x` vs `2.547x` head-only, `1.185x` vs `1.146x` E2E, `-6.73 GB` vs `-6.12 GB` peak allocated VRAM) and `64M` BF16-eval closeness (`-0.003340` vs `+0.029572`)**.
+Even though the separate 1-stage `UE8M0-MXFP8` arm had `>2x` lower per-token `dH` error (`0.65%` vs `1.4%`), `5x` lower `dW` error (`0.58%` vs `3.1%`), and `7.75e-8` / `7.18e-8` decoded FP64 dual zero-sum residuals, it missed the original `v0.4` coherent-`dH` bias gate across all three diagnostic batches (`0.0874–0.1049`; threshold relaxed solely to continue engineering verification) and drifted `+0.029572 nats/tok` over `488` updates (zero NaNs, `31,232` native-FP32 `VEC32_UE8M0` GEMMs, `27,638 tok/s` mean). By cutting static `W` error to `0.87%` via a step-cached residual stage, **2-Stage Residual `NVFP4` outperformed 1-stage `UE8M0-MXFP8` in this study on both measured training throughput (`3.931x` vs `2.547x` head-only, `1.185x` vs `1.146x` E2E, `-6.73 GB` vs `-6.12 GB` peak allocated VRAM) and `64M` BF16-eval closeness (`-0.003340` vs `+0.029572`)**.
 
 *(Qualification Reminder: Per `v0.4` §5, English-only FineWeb-Edu continued pretraining caused both Arm A and Arm B to drift `+0.087` / `+0.084` above `C0` on out-of-distribution domains while `en_web` remained at `C0` parity `2.5700 / 2.5693` vs `2.5693`, triggering the `Arm A vs C0` sanity guard and qualifying paired training closeness as exploratory. The small `-0.003340` single-seed difference is interpreted as finite-horizon variance around BF16 parity, not a quality improvement.)*
 
