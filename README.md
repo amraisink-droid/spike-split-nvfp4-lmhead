@@ -107,6 +107,23 @@ To quantify real-world accuracy impact beyond perplexity without wasting compute
    - **`qat_kl_nvfp4_hot8k` (`92.06 MB`, `+4.54 MB` over pure FP4) is the clear low-memory Pareto winner:** recovers `+0.81 pp` over PTQ (`56.94% -> 57.75% ± 0.48%`, `-0.63 pp`, `min_p = 0.22`), matches 8-bit `qat_kl_ue8m0_mxfp8` (`57.59%`) at `1.74x` smaller memory, and boosts exact CoT text match to `46.1%`.
    - **Negative Result Preserved (`qat_kl_nvfp4_pure`):** Quantizing all `151,936` rows (including digits and arithmetic operators) to 4-bit leaves a persistent **`-1.82 ± 0.15 pp`** drop on `GSM8K` (`56.56%`, `min_p = 0.021`, `24.2%` exact text match) even after `QAT-KL` — confirming why `Hot-8K` protection is structurally necessary for 4-bit inference heads.
 
+### 2.3 Verbatim Raw Generation Archive & Fluency Inspection (`v0.6` Seed `20261215`, `1 + 6` Core Arms)
+
+To verify that trajectory divergence on `GSM8K` reflects **fluent paraphrasing / reasoning-path branching rather than garbled or degenerate text**, we reproduced all `1 + 6` core arms (`seed = 20261215`) on a fresh Blackwell G4 instance (`0 / 9,233` bit differences vs sealed `v0.6` `per_question_correct.npz`!) and archived every verbatim generation across all `1,319` GSM8K test questions ([`gsm8k_raw_generations_1plus6.jsonl.gz`](studies/v06_downstream_benchmarks_1plus6/qualitative_outputs/gsm8k_raw_generations_1plus6.jsonl.gz)) plus `16` multi-domain open-ended prompts (`EN / ZH / Python / Math`, [`open_ended_fluency_1plus6.jsonl`](studies/v06_downstream_benchmarks_1plus6/qualitative_outputs/open_ended_fluency_1plus6.jsonl)), with side-by-side raw text excerpts in [`qualitative_samples.md`](studies/v06_downstream_benchmarks_1plus6/qualitative_outputs/qualitative_samples.md):
+
+| Arm (`seed = 20261215`, `N = 1,319` GSM8K) | GSM8K Acc | Exact Text Match | Diverged & Still Correct | Mean Tokens (vs BF16) | Parseable Ans | Rep-Loop (`rep4>0.30`) | Hit `512` Cap | UTF-8 `\ufffd` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`0_bf16_stock`** | `58.38%` | `100.0%` | `0/0 (-)` | `111.8` (`1.000x`) | `100.00%` | `2.73%` | `0.76%` | `0.00%` |
+| `ptq_ue8m0_mxfp8` | `57.24%` | `43.7%` | `373/742` (`50.3%`) | `111.8` (`1.000x`) | `100.00%` | `3.18%` | `0.99%` | `0.00%` |
+| **`qat_kl_ue8m0_mxfp8`** | `58.45%` | `48.7%` | `356/677` (`52.6%`) | `111.0` (`0.993x`) | `100.00%` | `2.65%` | `0.53%` | `0.00%` |
+| `ptq_nvfp4_hot8k` | `56.94%` | `39.6%` | `398/797` (`49.9%`) | `112.8` (`1.009x`) | `100.00%` | `3.11%` | `1.14%` | `0.00%` |
+| **`qat_kl_nvfp4_hot8k`** | `58.30%` | `45.6%` | `371/718` (`51.7%`) | `112.3` (`1.005x`) | `100.00%` | `3.11%` | `0.61%` | `0.00%` |
+| `ptq_nvfp4_pure` | `57.16%` | `9.6%` | `652/1193` (`54.6%`) | `116.4` (`1.041x`) | `100.00%` | `4.25%` | `1.29%` | `0.00%` |
+| `qat_kl_nvfp4_pure` | `56.41%` | `25.9%` | `505/977` (`51.7%`) | `112.0` (`1.002x`) | `100.00%` | `2.88%` | `0.91%` | `0.00%` |
+
+- **Fluency Confirmed:** Across all `9,233` GSM8K trajectories and all `112` open-ended `EN / ZH / Python / Math` continuations, **every quantized arm maintains `0.00%` broken UTF-8 bytes and `100.00%` parseable GSM8K answers**. On `qat_kl_ue8m0_mxfp8` and `qat_kl_nvfp4_hot8k`, output lengths (`0.993x` / `1.005x`), repetition rates (`2.65%` / `3.11%` vs `2.73%`), and truncation rates (`0.53%` / `0.61%` vs `0.76%`) match stock BF16; over half of all diverged chains (`51.7%–52.6%`) remain mathematically valid paraphrases (nearly symmetric gain/drop: `39/38` and `40/41`).
+- **Why `qat_kl_nvfp4_pure` Drops `-1.97 pp` (`s20261215`):** Raw-text inspection ([`qualitative_samples.md` §3.2](studies/v06_downstream_benchmarks_1plus6/qualitative_outputs/qualitative_samples.md)) shows that `QAT-KL` fixes surface repetition (`4.25% -> 2.88%`) and length (`1.041x -> 1.002x`), so the remaining accuracy drop is **not** garbled language — it comes from fluent but subtly wrong arithmetic/reasoning step flips when digit/operator rows lack 8-bit `Hot-8K` protection. (On the 16 open-ended prompts, stock `Qwen3-0.6B-Base` itself enters greedy loops on `7/16` instruction-style prompts as expected for an unaligned base model; all quantized arms exhibit `4/16–6/16` loops with `0/16` malformed tokens.)
+
 ---
 
 ## 3. Explicit PTX / Kernel Performance Bottlenecks & Remaining Optimization Headroom
@@ -144,6 +161,7 @@ Measured directly on `g4_card_1` ([`studies/v05_infer_1plus6_and_mxfp8_ue8m0/tim
 - **`v0.4` R0–R3 Audits (`25/25` hashes intact in [`audit/SHA256SUMS.txt`](audit/SHA256SUMS.txt)):** [`r0_signoff.md`](audit/r0_signoff.md), [`r1_blind_decision.md`](audit/r1_blind_decision.md), [`r2_engineering_unblind_decision.md`](audit/r2_engineering_unblind_decision.md), [`r3_release_decision.md`](audit/r3_release_decision.md) — all `PASS`.
 - **`v0.5` Audit (`16/16` hashes intact in [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/SHA256SUMS.txt`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/SHA256SUMS.txt)):** [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/v05_audit_decision.md`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/v05_audit_decision.md) — `V05_AUDIT_VERDICT: PASS`.
 - **`v0.6` Downstream Audit (`4/4` hashes intact in [`studies/v06_downstream_benchmarks_1plus6/audit/SHA256SUMS.txt`](studies/v06_downstream_benchmarks_1plus6/audit/SHA256SUMS.txt)):** [`studies/v06_downstream_benchmarks_1plus6/audit/v06_audit_decision.md`](studies/v06_downstream_benchmarks_1plus6/audit/v06_audit_decision.md) — independently recomputes all 4 benchmark accuracies, 3-seed `mean ± std`, McNemar exact p-values, and Bootstrap 95% CIs directly from `per_question_correct.npz`.
+- **`v0.6` Raw Generation & Fluency Addendum (`5/5` hashes sealed in [`studies/v06_downstream_benchmarks_1plus6/qualitative_outputs/SHA256SUMS.txt`](studies/v06_downstream_benchmarks_1plus6/qualitative_outputs/SHA256SUMS.txt)):** Verified `0 / 9,233` exact bit diffs against `per_question_correct.npz` and independent recomputation of all fluency metrics from raw JSONL archives.
 
 ---
 
@@ -156,7 +174,7 @@ scripts/                               Public reproduction, P1 gates, timing, 64
 prereg/, hardware/, ablation/, X/, Y/, audit/   Sealed v0.4 protocol, logs & R0–R3 audits
 studies/v031_1stage_pilot_negative/             Archived negative 1-stage NVFP4 8M pilot
 studies/v05_infer_1plus6_and_mxfp8_ue8m0/       v0.5 spec, Track 1 (1+6 NLL/KL/flip), Track 2 (UE8M0) & audit
-studies/v06_downstream_benchmarks_1plus6/       v0.6 spec, 3-seed MMLU/C-Eval/ARC-C/GSM8K report, per-Q npz & audit
+studies/v06_downstream_benchmarks_1plus6/       v0.6 spec, 3-seed MMLU/C-Eval/ARC-C/GSM8K, per-Q npz, raw-text fluency & audit
 ```
 
 ### Verify All Sealed Cryptographic Hashes Locally (No GPU Required)
