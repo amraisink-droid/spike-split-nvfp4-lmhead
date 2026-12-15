@@ -1,0 +1,43 @@
+{
+  "tokens_per_domain": 212992,
+  "domains": {
+    "en_web": {
+      "source": "train_fineweb_edu.u32.bin[:212992]",
+      "skip_docs": 0,
+      "disjoint_guard": "val_en_web_starts_after_doc_67026",
+      "sha256": "be8c51f1cf4423a14dd3554373b90d8c86fe3ae200769adae937509d91e98b34",
+      "tokens": 212992
+    },
+    "en_wiki": {
+      "source": "wikitext-103-raw-v1:train",
+      "docs_used": 101,
+      "disjoint_guard": "val_en_wiki_uses_test_and_validation_only",
+      "sha256": "1ba7b476e55d59b5d584bc2823058cac8762949318ca937fc2a309e3fa3b48f8",
+      "tokens": 212992
+    },
+    "code": {
+      "source": "flytech/python-codes-25k:train[6000:]",
+      "skip_docs": 6000,
+      "docs_used": 1925,
+      "disjoint_guard": "val_code_used_first_5175_docs",
+      "sha256": "7925f4b75cad76c5993c17020e9052d7e4286bd4f87d0fdde4da6330f838c0ca",
+      "tokens": 212992
+    },
+    "math": {
+      "source": "openai/gsm8k:train[2000:]",
+      "skip_docs": 2000,
+      "docs_used": 1176,
+      "disjoint_guard": "val_math_used_test_plus_train_first_904",
+      "sha256": "b4ee7abcd12bc177544e8cf4485cd0160cb6726f53961b74f733ae81400f74b3",
+      "tokens": 212992
+    },
+    "zh": {
+      "source": "wikimedia/wikipedia:20231101.zh[500:]",
+      "skip_docs": 500,
+      "docs_used": 46,
+      "disjoint_guard": "val_zh_used_first_68_docs",
+      "sha256": "701c20bf585a7ed5d09c9d68d88c2c18c301e06f94a740d4ae64dbdcab6076a4",
+      "tokens": 212992
+    }
+  }
+}

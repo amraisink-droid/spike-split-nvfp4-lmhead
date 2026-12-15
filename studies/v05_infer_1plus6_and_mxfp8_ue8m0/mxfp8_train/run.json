@@ -1,0 +1,19 @@
+{
+  "protocol": "NS-Tau-P415-G4-v0.5-Infer1Plus6-And-UE8M0Train",
+  "arm": "mxfp8_ue8m0_spike_split",
+  "device_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "successful_updates": 488,
+  "committed_valid_tokens": 63963136,
+  "wall_s": 2314.35,
+  "mean_tps": 27637.6,
+  "total_ce_calls": 15616,
+  "total_mxfp8_gemm_calls": 31232,
+  "dh_gemm_calls": 15616,
+  "dw_gemm_calls": 15616,
+  "dh_native_fp32": true,
+  "dw_native_fp32": true,
+  "nan_or_skip_count": 0,
+  "batch_plan_sha256": "ca66e791ecec5fdac81789b5f44600b579225e89616ef4965b830b7cd870433f",
+  "lr_schedule_sha256": "0a40af24f6f4ae3f31e65305b46d427ab9144d5b36644cd2fdb525996751f36c",
+  "final_weight_fingerprint_sha256": "fcbd5985378ef0ae408ed930be087858d13de2df352a5f954224dff47adaa842"
+}
