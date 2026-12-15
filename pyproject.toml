@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spike-split-lmhead"
-version = "0.6.1"
+version = "0.6.2"
 description = "Blackwell sm_120a 2-Stage Residual NVFP4 & UE8M0-MXFP8 Row-Absorbed Spike-Split LM-Head Operators"
 readme = "README.md"
 license = { text = "Apache-2.0" }

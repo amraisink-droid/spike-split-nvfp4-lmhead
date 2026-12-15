@@ -31,14 +31,14 @@ h = torch.randn(N, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
 W = torch.randn(V, D, device="cuda", dtype=torch.float32, requires_grad=True)  # FP32 master weight
 y = torch.randint(0, V, (N,), device="cuda", dtype=torch.int64)
 
-# 1) Recommended training operator: 2-Stage Residual NVFP4 (3.93x head speedup, -6.73 GB VRAM)
+# 1) Recommended training operator: 2-Stage Residual NVFP4 (3.93x head speedup, -6.73 GB VRAM vs repo BF16 ref)
 nvfp4_cache = LMHeadWeightCache(mode="nvfp4_spike_split", residual_w_stage2=True)
 nvfp4_cache.refresh(W)  # call once per optimizer.step() (2.30 ms/step at V=151,936, D=1024; 0.29 ms/microbatch at GA=8)
 loss = compute_universal_lm_head_ce(
     h, W, y,
     mode="nvfp4_spike_split",
     cache=nvfp4_cache,
-    chunk_tok=4096,
+    chunk_tok=4096,  # use chunk_tok=2048 for lower transient VRAM (1.63 GB @ 152K / 2.64 GB @ 248K after v0.6.2)
     residual_w_stage2=True,
     ignore_index_mean=True,
 )

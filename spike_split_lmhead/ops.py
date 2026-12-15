@@ -291,7 +291,12 @@ class _SpikeSplitNVFP4CEFn(torch.autograd.Function):
             unscaled_dW = torch.empty((V, D), device=dev, dtype=torch.float32) if need_w else None
             dw_buf = unscaled_dW
 
-        dw_scratch = cache.get_dw_scratch(V, D, dev) if (need_w and cache is not None) else None
+        need_dw_scratch = (
+            need_w
+            and (cache is not None)
+            and (not ext.nvfp4_plan_uses_native_fp32(V, D, min(N, chunk_tok)))
+        )
+        dw_scratch = cache.get_dw_scratch(V, D, dev) if need_dw_scratch else None
         sr_dev_cnt = _get_sr_dev_counter(dev) if (fixed_sr_seed is None and use_sr) else None
 
         for ci, s in enumerate(range(0, N, chunk_tok)):
@@ -327,6 +332,7 @@ class _SpikeSplitNVFP4CEFn(torch.autograd.Function):
                 int(seed),
                 sr_dev_cnt,
             )
+            del lg
             loss_acc.add_(row_l.sum())
             if dloga_acc is not None:
                 dloga_acc.add_(row_da.sum())
@@ -336,8 +342,10 @@ class _SpikeSplitNVFP4CEFn(torch.autograd.Function):
                     dh_tail_f32 = ext.nvfp4_gemm(q_u8, q_sf, wt_u8, wt_sf, gw, 1.0, True, None, 0.0, None)
                     ext.nvfp4_gemm(q_u8, q_sf, wt1_u8, wt1_sf, gw1, 1.0, True, dh_tail_f32, 1.0, None)
                     dh_tail = dh_tail_f32.to(torch.bfloat16)
+                    del dh_tail_f32
                 else:
                     dh_tail = ext.nvfp4_gemm(q_u8, q_sf, wt_u8, wt_sf, gw, 1.0, False, None, 0.0, None)
+                del q_u8, q_sf
                 _, hs_bf, ghs = ext.head_dh_and_hscale_nvfp4(
                     dh_tail,
                     hc,
@@ -354,7 +362,9 @@ class _SpikeSplitNVFP4CEFn(torch.autograd.Function):
                     unscaled_dh[s:e],
                     False,
                 )
+                del dh_tail
             elif need_w:
+                del q_u8, q_sf
                 _, hs_bf, ghs = ext.head_dh_and_hscale_nvfp4(
                     None,
                     hc,
@@ -371,12 +381,19 @@ class _SpikeSplitNVFP4CEFn(torch.autograd.Function):
                     None,
                     False,
                 )
+            else:
+                del q_u8, q_sf
 
             if need_w:
                 hs_t_u8, hs_t_sf = ext.quant_t_nvfp4(hs_bf, ghs, bool(apply_h16))
+                del hs_bf
                 beta_ci = 1.0 if (has_prev_wg or ci > 0) else 0.0
                 ext.nvfp4_gemm(qt_u8, qt_sf, hs_t_u8, hs_t_sf, ghs, inv_n, True, dw_buf, beta_ci, dw_scratch)
+                del qt_u8, qt_sf, hs_t_u8, hs_t_sf
                 ext.head_dw_spike_add(hc, yc, py_val, t1_idx, t1_val, dw_buf, inv_n)
+            else:
+                del qt_u8, qt_sf
+            del hc, yc, row_l, row_da, py_val, t1_idx, t1_val, row_s, q_sum_r, q_sum_c
 
         ctx.save_for_backward(unscaled_dh, unscaled_dW, dloga_acc, out_proj_scale if need_a else None)
         ctx.denom = int(denom)
