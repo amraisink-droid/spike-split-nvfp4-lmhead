@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spike-split-lmhead"
+version = "0.6.1"
+description = "Blackwell sm_120a 2-Stage Residual NVFP4 & UE8M0-MXFP8 Row-Absorbed Spike-Split LM-Head Operators"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+keywords = [
+    "blackwell",
+    "nvfp4",
+    "mxfp8",
+    "fp4",
+    "fp8",
+    "cuda",
+    "ptx",
+    "lm-head",
+    "cross-entropy",
+    "pytorch",
+    "llm-training",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.6.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/amraisink-droid/spike-split-nvfp4-lmhead"
+Repository = "https://github.com/amraisink-droid/spike-split-nvfp4-lmhead"
+Issues = "https://github.com/amraisink-droid/spike-split-nvfp4-lmhead/issues"
+
+[tool.setuptools]
+packages = ["spike_split_lmhead"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

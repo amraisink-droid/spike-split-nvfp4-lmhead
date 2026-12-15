@@ -9,7 +9,56 @@ Standalone Blackwell (`sm_120a`) CUDA C++ / inline-PTX **Row-Absorbed Spike-Spli
 
 ---
 
+## Quickstart
+
+**Requirements:** PyTorch `>= 2.6`, CUDA `>= 12.8`, and a Blackwell `sm_120a` GPU for the native PTX/cuBLASLt kernels (CPU or non-`128`-multiple shapes automatically fall back to exact chunked BF16). Extensions compile via `torch.utils.cpp_extension` JIT on first CUDA call.
+
+```bash
+git clone https://github.com/amraisink-droid/spike-split-nvfp4-lmhead.git
+cd spike-split-nvfp4-lmhead
+pip install -e ".[dev]"
+pytest -v  # CPU smoke tests (exact BF16 parity, ignore_index masking, fallback contracts)
+```
+
+```python
+import torch
+from spike_split_lmhead import LMHeadWeightCache, compute_universal_lm_head_ce
+from spike_split_lmhead.mxfp8_ops import MXFP8WeightCache, compute_mxfp8_ue8m0_lm_head_ce
+
+# Native sm_120a kernel path requires CUDA tensors with N, chunk_tok, V, D multiples of 128
+N, D, V = 16384, 1024, 151936
+h = torch.randn(N, D, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+W = torch.randn(V, D, device="cuda", dtype=torch.float32, requires_grad=True)  # FP32 master weight
+y = torch.randint(0, V, (N,), device="cuda", dtype=torch.int64)
+
+# 1) Recommended training operator: 2-Stage Residual NVFP4 (3.93x head speedup, -6.73 GB VRAM)
+nvfp4_cache = LMHeadWeightCache(mode="nvfp4_spike_split", residual_w_stage2=True)
+nvfp4_cache.refresh(W)  # call once per optimizer.step() (~0.15 ms)
+loss = compute_universal_lm_head_ce(
+    h, W, y,
+    mode="nvfp4_spike_split",
+    cache=nvfp4_cache,
+    chunk_tok=4096,
+    residual_w_stage2=True,
+    ignore_index_mean=True,
+)
+loss.backward()
+
+# 2) Companion 1-Stage UE8M0-MXFP8 operator (2.55x head speedup, -6.12 GB VRAM)
+mxfp8_cache = MXFP8WeightCache()
+mxfp8_cache.refresh(W)
+loss_fp8 = compute_mxfp8_ue8m0_lm_head_ce(
+    h, W, y, cache=mxfp8_cache, chunk_tok=4096, ignore_index_mean=True,
+)
+```
+
+---
+
 ## 1. Primary Contribution — Training Backward Operators (`v0.4` + `v0.5` Track 2)
+
+![Blackwell sm_120a Training Stability and Speedup](assets/fig1_training_stability_and_speed.png)
+
+*Figure 1 (generated directly from sealed `v0.3.1` / `v0.4` / `v0.5` logs): **(A)** Held-out 5-domain pure-BF16 macro NLL drift (`Δ vs BF16`) over `64M` continued-pretraining tokens (`Qwen3-0.6B-Base`), demonstrating how cutting static weight error `W` (`9.54% -> 2.66% -> 0.87%`) via 2-Stage Residual NVFP4 removes cross-token coherent backward drift. **(B)** Same-card 5-block interleaved Blackwell `sm_120a` throughput (`3.93x` LM-Head, `1.185x` E2E against the `1.265x` BF16-trunk Amdahl ceiling, `-6.73 GB` peak VRAM).*
 
 ### 1.1 Same-Card 5-Block Interleaved Timing & Memory (`Qwen/Qwen3-0.6B-Base`, `N=16384, D=1024, V=151936, chunk=4096`)
 
@@ -61,6 +110,10 @@ Even though 1-stage `UE8M0-MXFP8` has `>2x` lower per-token `dH` error (`0.65%` 
 ---
 
 ## 2. Companion Study — Inference `1 + 6` PTQ vs QAT-KL Head Replacement (`v0.5` Track 1 & `v0.6`)
+
+![Inference Logit-Margin Flips and GSM8K Pareto Frontier](assets/fig2_inference_frontier_and_margin_flips.png)
+
+*Figure 2 (generated directly from sealed `v0.5` & `v0.6` reports): **(A)** Top-1 flip rate stratified by BF16 `top1 - top2` logit margin across `2,105,344` held-out tokens (`0 / 957,755` flips at `margin >= 2.0` across all calibrated QAT-KL arms). **(B)** `3`-seed `GSM8K` 8-shot greedy accuracy (`mean ± std`, `N = 1,319`) vs LM-Head memory (`311.2 -> 160.4 / 92.1 / 87.5 MB`), showing `qat_kl_nvfp4_hot8k` (`92.1 MB`) at the low-memory Pareto knee while preserving `qat_kl_nvfp4_pure` (`-1.82 pp`) as an explicit negative result.*
 
 Replacing a pretrained BF16 LM-Head post-hoc (`PTQ`) saves `1.94x–3.56x` head memory (`311.16 -> 160.44 / 92.06 / 87.52 MB`) at the cost of finite discretization loss. We evaluate **`1` stock BF16 reference + `3` PTQ arms + `3` QAT-KL arms** (plus `2` unrotated direct drop-in PTQ diagnostics) under strictly locked controls on `Qwen/Qwen3-0.6B-Base@da87bfb608c1`: frozen stock BF16 trunk & `embed_tokens` (untied quantized `lm_head` only), identical orthonormal `H_1024` transform (`max_abs_err = 1.63e-6`), identical Hot-8K frequency mask (`88.79%` token coverage), strictly disjoint 5-domain public distillation corpus (`1,054,720` tokens, `0` overlap with held-out val shards or downstream test sets), calibrated STE + pure teacher KL (`800` steps, `batch=4096`, `AdamW lr=3e-5 -> 1e-6, warmup=40, eps=1e-6`), and **real discrete quantized-dequantized weights** (`TF32=False`, FP64 accumulation).
 
@@ -168,8 +221,11 @@ Measured directly on `g4_card_1` ([`studies/v05_infer_1plus6_and_mxfp8_ue8m0/tim
 ## 5. Repository Layout & Verification
 
 ```text
+assets/                                Publication figures generated directly from sealed JSON/JSONL logs
 csrc/                                  Standalone Blackwell sm_120a CUDA C++/PTX extensions (NVFP4 + UE8M0-MXFP8)
 spike_split_lmhead/                    Architecture-agnostic Python package (ops.py, adapter.py, mxfp8_ops.py)
+tests/                                 CPU-runnable pytest smoke & autograd fallback contract tests
+pyproject.toml                         Editable package metadata (`pip install -e ".[dev]"`)
 scripts/                               Public reproduction, P1 gates, timing, 64M train, 1+6 & v0.6 downstream eval
 prereg/, hardware/, ablation/, X/, Y/, audit/   Sealed v0.4 protocol, logs & R0–R3 audits
 studies/v031_1stage_pilot_negative/             Archived negative 1-stage NVFP4 8M pilot
@@ -177,11 +233,13 @@ studies/v05_infer_1plus6_and_mxfp8_ue8m0/       v0.5 spec, Track 1 (1+6 NLL/KL/f
 studies/v06_downstream_benchmarks_1plus6/       v0.6 spec, 3-seed MMLU/C-Eval/ARC-C/GSM8K, per-Q npz, raw-text fluency & audit
 ```
 
-### Verify All Sealed Cryptographic Hashes Locally (No GPU Required)
+### Verify All `50/50` Sealed Cryptographic Hashes & Run Smoke Tests Locally (No GPU Required)
 ```bash
+pytest -v
 sha256sum -c audit/SHA256SUMS.txt
 sha256sum -c studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/SHA256SUMS.txt
 sha256sum -c studies/v06_downstream_benchmarks_1plus6/audit/SHA256SUMS.txt
+sha256sum -c studies/v06_downstream_benchmarks_1plus6/qualitative_outputs/SHA256SUMS.txt
 ```
 
 ## License
