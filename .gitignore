@@ -6,6 +6,7 @@ __pycache__/
 *.pt.tmp
 *.bin
 *.npz
+!studies/v06_downstream_benchmarks_1plus6/per_question_correct.npz
 .DS_Store
 *.log
 build/
