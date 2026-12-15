@@ -1,14 +1,15 @@
 # Spike-Split NVFP4 & UE8M0-MXFP8 LM-Head (`sm_120a`)
 
-Standalone Blackwell (`sm_120a`) CUDA C++ / inline-PTX **Row-Absorbed Spike-Split Cross-Entropy LM-Head** operators for large-vocabulary language models (`2-Stage Residual NVFP4` and `1-Stage UE8M0-MXFP8`), with pre-registered, independently audited training and inference studies on public **`Qwen/Qwen3-0.6B-Base@da87bfb608c1`** (`D=1024, V=151936, L=28`, tied input/output embeddings).
+Standalone Blackwell (`sm_120a`) CUDA C++ / inline-PTX **Row-Absorbed Spike-Split Cross-Entropy LM-Head** operators for large-vocabulary language models (`2-Stage Residual NVFP4` and `1-Stage UE8M0-MXFP8`), with pre-registered, independently audited training (`v0.4` / `v0.5`) and companion inference (`v0.5` / `v0.6`) studies on public **`Qwen/Qwen3-0.6B-Base@da87bfb608c1`** (`D=1024, V=151936, L=28`, tied input/output embeddings).
 
-> **Evidence Level & Scope (`E2`, Exploratory Quality Qualification):**
-> - **Training (`v0.4` & `v0.5` Track 2):** All timing, operator accuracy, and `0 -> 64M` (`488` updates) continued-pretraining numbers are audited on `1` physical Blackwell GPU (`NVIDIA RTX PRO 6000 Blackwell Server Edition`, `sm_120a`), `1` seed pair (`20261214`), English-only `HuggingFaceFW/fineweb-edu`. Because the pre-registered `Arm A vs C0` out-of-distribution drift guard triggered during English-only continued pretraining, paired training closeness carries a formal **exploratory qualification**.
-> - **Inference (`v0.5` Track 1):** The controlled `1 + 6` PTQ vs QAT-KL study evaluates **untied LM-Head quantization fidelity in isolation** on frozen stock `Qwen/Qwen3-0.6B-Base` hidden states across all 5 locked public held-out domains (`2,105,344` valid tokens, real discrete quantized-dequantized weights, `TF32=False`, FP64 accumulation). It makes **no claim** of whole-network 4-bit/8-bit quantization, lossless quantization, multi-seed generalization, or transfer to untested architectures/GPUs.
+> **Architectural Positioning & Strict Scope (`E2`, Exploratory Quality Qualification):**
+> 1. **Low-Precision Quantization Is Inherently Lossy:** Every technique in this repository (`Spike-Split`, `Dual Zero-Sum`, `2-Stage Residual W`, `H_1024`, `Hot-8K`, `QAT-KL`) is designed for **numerical stability and error recovery**, never "lossless quantization" or "free quality gains." Any tiny negative NLL difference (e.g., `-0.0033 nats/tok` at `64M` single-seed training) or small positive jitter on a finite benchmark is **finite-sample / stochastic variance around BF16**, NOT evidence that low precision improves model quality.
+> 2. **Primary Contribution — Training Backward Operators (`v0.4` & `v0.5` Track 2):** Solves large-vocabulary cross-entropy backward numerical stability (spike dynamic range, orthogonal dual-layout zero-sum conservation, and cross-token coherent static-weight quantization bias), cutting `-6.73 GB` peak VRAM and delivering `3.93x` LM-Head (`1.185x` E2E on a BF16 trunk) speedup. Audited on `1` Blackwell GPU (`NVIDIA RTX PRO 6000 Blackwell Server Edition`), `1` seed pair (`20261214`), `0 -> 64M` valid tokens (`488` updates) of English-only `HuggingFaceFW/fineweb-edu` (exploratory qualification per triggered `Arm A vs C0` OOD drift guard).
+> 3. **Companion Study — Inference Post-Hoc LM-Head Quantization (`v0.5` Track 1 & `v0.6`):** **Training convergence stability does NOT imply post-hoc inference output equivalence.** Replacing a pretrained BF16 LM-Head ("head-transplant surgery") is a **lossy memory/bandwidth trade-off** (`311.16 -> 160.44 / 92.06 / 87.52 MB`) evaluated on an untied quantized head over a frozen stock BF16 trunk (`embed_tokens` + 28 layers untouched). Even the highest-fidelity `QAT-KL UE8M0-MXFP8` head retains nonzero KL (`0.00123`) and diverges in exact generated text on `47.5%` of 1,319 multi-step `GSM8K` CoT trajectories. No claim is made of whole-network quantization, lossless deployment, or transfer to untested architectures/GPUs.
 
 ---
 
-## 1. Training Results (`v0.4` + `v0.5` Track 2): 3-Way Comparison (`BF16` vs `2-Stage NVFP4` vs `1-Stage UE8M0-MXFP8`)
+## 1. Primary Contribution — Training Backward Operators (`v0.4` + `v0.5` Track 2)
 
 ### 1.1 Same-Card 5-Block Interleaved Timing & Memory (`Qwen/Qwen3-0.6B-Base`, `N=16384, D=1024, V=151936, chunk=4096`)
 
@@ -16,10 +17,10 @@ Measured on the same physical Blackwell GPU (`g4_card_1`) across 5 complete inte
 
 | Benchmark Suite (`v0.5` Same-Card 3-Way) | `A: BF16` Chunked | `C: UE8M0-MXFP8` (1-Stage) | `B: 2-Stage NVFP4` (`Res2`) | Peak Alloc VRAM (`A / C / B`) |
 |---|---:|---:|---:|---|
-| **`head_only_frozen`** (LM-Head Fwd+Bwd) | `115,952 tok/s` (`1.000x`) | **`295,405 tok/s` (`2.547x`, `5/5`)** | **`456,072 tok/s` (`3.931x`, `5/5`)** | `16.63 / 10.51 / 9.90 GB` (`-6.12 / -6.73 GB`) |
-| **`e2e_fixed_segment`** (Full Qwen3 Step, `GA=8`) | `24,282 tok/s` (`1.000x`) | **`27,822 tok/s` (`1.146x`, `5/5`)** | **`28,779 tok/s` (`1.185x`, `5/5`)** | `63.25 / 57.13 / 56.52 GB` (`-6.12 / -6.73 GB`) |
+| **`head_only_frozen`** (LM-Head Fwd+Bwd) | `115,952 tok/s` (`141.3 ms`) | **`295,405 tok/s` (`2.547x`, `5/5`)** | **`456,072 tok/s` (`3.931x`, `5/5`)** | `16.63 / 10.51 / 9.90 GB` (`-6.12 / -6.73 GB`) |
+| **`e2e_fixed_segment`** (Full Qwen3 Step, `GA=8`) | `24,282 tok/s` (`674.7 ms`) | **`27,822 tok/s` (`1.146x`, `5/5`)** | **`28,779 tok/s` (`1.185x`, `5/5`)** | `63.25 / 57.13 / 56.52 GB` (`-6.12 / -6.73 GB`) |
 
-*(In `v0.4`'s sealed 2-way `ABBA/BAAB` suite, `2-Stage NVFP4` measured `p50 = 3.9206x` head-only `[3.9166x, 3.9720x]` and `p50 = 1.1847x` E2E `[1.1806x, 1.1850x]`, matching the `v0.5` 3-way rerun within `0.3%`.)*
+*(Amdahl decomposition per `16,384`-token microbatch: non-head 28-layer BF16 trunk + AdamW accounts for `533.4 ms` [`79.1%`] of total `674.7 ms` BF16 time, capping any isolated LM-Head optimization at a theoretical `0 ms` ceiling of `1.265x`. `2-Stage NVFP4` cuts LM-Head from `141.3 ms -> 35.9 ms` [`13.3 ms` exact BF16 forward logits + `22.6 ms` full backward = `5.66x` backward speedup], capturing `74.6%` of the theoretical Amdahl ceiling with `100%` transfer into E2E wall time. In `v0.4`'s sealed 2-way `ABBA/BAAB` suite, `2-Stage NVFP4` measured `p50 = 3.9206x` head-only `[3.9166x, 3.9720x]` and `p50 = 1.1847x` E2E `[1.1806x, 1.1850x]`.)*
 
 ### 1.2 Controlled `0M -> 64M` Held-Out Pure-BF16 Evaluation & Cross-Format Coherent-Bias Law
 
@@ -44,34 +45,34 @@ All three arms start from identical public `Qwen/Qwen3-0.6B-Base@da87bfb608c1` F
 | `zh` (`425,984`) | `2.997205` | `2.998487` (`+0.001282`) | `3.049364` (`+0.052159`) |
 
 **Key Mechanistic Finding — Cross-Format Coherent Weight-Quantization Bias Law:**
-Comparing all three low-precision training variants (`v0.3.1` archived negative 1-stage NVFP4, `v0.5` 1-stage UE8M0-MXFP8, and `v0.4` 2-stage residual NVFP4) confirms a counterintuitive law: **per-token gradient error does NOT govern multi-hundred-step LM-Head training fidelity — static weight quantization error $\Delta W$ does**:
+Comparing all three low-precision training variants (`v0.3.1` archived negative 1-stage NVFP4, `v0.5` 1-stage UE8M0-MXFP8, and `v0.4` 2-stage residual NVFP4) confirms that **per-token gradient error does NOT govern multi-hundred-step LM-Head training stability — static weight quantization error $\Delta W$ does**:
 
 | Training Operator | Static `W` Quant `rel_l2` | Per-Token `dH rel_l2` | Cross-Token Coherent `dH` Bias | Update-1 `grad_norm` Ratio | `8M` Macro `Δ vs BF16` | `64M` Macro `Δ vs BF16` | `head_only` Speedup |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Archived 1-Stage `NVFP4` ([`v0.3.1`](studies/v031_1stage_pilot_negative/)) | `9.54%` | `0.026` | `0.199–0.369` | `1.2091` (`+20.9%`) | `+0.073110` (FAIL) | Halted | `~4.4x` |
 | 1-Stage `UE8M0-MXFP8` (`v0.5`) | `2.66%` | **`0.0063–0.0068`** (`cos 0.99998`) | `0.0874–0.1049` | `1.0124` (`+1.24%`) | `+0.009797` | `+0.029572` (drifts `> +0.014` bar) | `2.547x` |
-| **2-Stage Residual `NVFP4` (`v0.4`)** | **`0.87%`** | `0.014` (`cos 0.9999`) | **`0.0379–0.0529`** (`< BF16`) | **`1.0015`** (`+0.15%`) | **`+0.000735`** | **`-0.003340`** (PASSES bar) | **`3.931x`** |
+| **2-Stage Residual `NVFP4` (`v0.4`)** | **`0.87%`** | `0.014` (`cos 0.9999`) | **`0.0379–0.0529`** (`< BF16`) | **`1.0015`** (`+0.15%`) | **`+0.000735`** | **`-0.003340`** (tracks BF16 within noise) | **`3.931x`** |
 | Chunked `BF16` Reference | `0.23%` | `0.0044` | `0.0600–0.0861` | `1.0000` | `0.000000` | `0.000000` | `1.000x` |
 
-Even though 1-stage `UE8M0-MXFP8` has `>2x` lower per-token `dH` error (`0.65%` vs `1.4%`), `5x` lower `dW` error (`0.58%` vs `3.1%`), and `7.75e-8` / `7.18e-8` decoded FP64 dual zero-sum residuals, its `2.66%` deterministic weight error projects a fixed coherent vector $\bar{p}_{\text{tail}}^\top \Delta W$ onto every token via the non-negative softmax tail $R \ge 0$, accumulating `+0.029572 nats/tok` over `488` updates (zero NaNs, `31,232` native-FP32 `VEC32_UE8M0` GEMMs, `27,638 tok/s` mean). By cutting static `W` error to `0.87%` via a `~0.15 ms` step-cached residual stage, **2-Stage Residual `NVFP4` is Pareto-dominant for training in both speed (`3.93x` vs `2.55x` head-only, `1.185x` vs `1.146x` E2E, `-6.73 GB` vs `-6.12 GB` VRAM) and `64M` quality (`-0.003340` vs `+0.029572`)**.
+Even though 1-stage `UE8M0-MXFP8` has `>2x` lower per-token `dH` error (`0.65%` vs `1.4%`), `5x` lower `dW` error (`0.58%` vs `3.1%`), and `7.75e-8` / `7.18e-8` decoded FP64 dual zero-sum residuals, its `2.66%` deterministic weight error projects a fixed coherent vector $\bar{p}_{\text{tail}}^\top \Delta W$ onto every token via the non-negative softmax tail $R \ge 0$, accumulating `+0.029572 nats/tok` over `488` updates (zero NaNs, `31,232` native-FP32 `VEC32_UE8M0` GEMMs, `27,638 tok/s` mean). By cutting static `W` error to `0.87%` via a `~0.15 ms` step-cached residual stage, **2-Stage Residual `NVFP4` is Pareto-dominant for training in both speed (`3.93x` vs `2.55x` head-only, `1.185x` vs `1.146x` E2E, `-6.73 GB` vs `-6.12 GB` VRAM) and `64M` closeness (`-0.003340` vs `+0.029572`)**.
 
-*(Qualification Reminder: Per `v0.4` §5, English-only FineWeb-Edu continued pretraining caused both Arm A and Arm B to drift `+0.087` / `+0.084` above `C0` on out-of-distribution domains while `en_web` remained at `C0` parity `2.5700 / 2.5693` vs `2.5693`, triggering the `Arm A vs C0` sanity guard and qualifying paired training closeness as exploratory.)*
+*(Qualification Reminder: Per `v0.4` §5, English-only FineWeb-Edu continued pretraining caused both Arm A and Arm B to drift `+0.087` / `+0.084` above `C0` on out-of-distribution domains while `en_web` remained at `C0` parity `2.5700 / 2.5693` vs `2.5693`, triggering the `Arm A vs C0` sanity guard and qualifying paired training closeness as exploratory. The small `-0.003340` single-seed difference is interpreted as finite-horizon variance around BF16 parity, not a quality improvement.)*
 
 ---
 
-## 2. Controlled `1 + 6` Inference PTQ vs QAT-KL Study (`v0.5` Track 1)
+## 2. Companion Study — Inference `1 + 6` PTQ vs QAT-KL Head Replacement (`v0.5` Track 1 & `v0.6`)
 
-Post-hoc replacement (`PTQ`) of a BF16-trained LM-Head introduces quantization shock because weights were never adapted to low-precision grids. Track 1 evaluates **`1` stock BF16 reference + `3` PTQ arms + `3` QAT-KL distilled arms** under locked controls on `Qwen/Qwen3-0.6B-Base@da87bfb608c1` (raw report: [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report.json`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report.json)):
+Replacing a pretrained BF16 LM-Head post-hoc (`PTQ`) saves `1.94x–3.56x` head memory (`311.16 -> 160.44 / 92.06 / 87.52 MB`) at the cost of finite discretization loss. We evaluate **`1` stock BF16 reference + `3` PTQ arms + `3` QAT-KL arms** (plus `2` unrotated direct drop-in PTQ diagnostics) under strictly locked controls on `Qwen/Qwen3-0.6B-Base@da87bfb608c1`: frozen stock BF16 trunk & `embed_tokens` (untied quantized `lm_head` only), identical orthonormal `H_1024` transform (`max_abs_err = 1.63e-6`), identical Hot-8K frequency mask (`88.79%` token coverage), strictly disjoint 5-domain public distillation corpus (`1,054,720` tokens, `0` overlap with held-out val shards or downstream test sets), calibrated STE + pure teacher KL (`800` steps, `batch=4096`, `AdamW lr=3e-5 -> 1e-6, warmup=40, eps=1e-6`), and **real discrete quantized-dequantized weights** (`TF32=False`, FP64 accumulation).
 
-- **Locked Controls:** Frozen stock BF16 trunk & `embed_tokens` (untied quantized `lm_head` only), identical orthonormal `H_1024` transform (`max_abs_err = 1.63e-6`), identical Hot-8K frequency mask (`88.79%` token coverage, selected solely on disjoint distill data), strictly disjoint 5-domain public distillation corpus (`1,054,720` tokens, `0` overlap with held-out val shards), identical STE + pure teacher KL objective (`800` steps, `batch=4096`, calibrated `AdamW(lr=3e-5 -> 1e-6, warmup=40, eps=1e-6)`, seed `20261215`), and **real discrete quantized-dequantized weights** evaluated on all 5 locked held-out domains (`2,105,344` tokens, `TF32=False`, FP64 NLL/KL).
+### 2.1 Held-Out 5-Domain NLL, KL & Margin-Stratified `Top-1` Flip Rate (`v0.5`, `2,105,344` Tokens)
 
-### 2.1 `1 + 6` Held-Out 5-Domain Metrics & Fixed-Prefix Margin-Stratified `Top-1` Flip Rate
+Raw report: [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report.json`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report.json).
 
 | Arm (`H_1024` unless noted) | Head Size | 5-Dom `nats/tok` | `Δ vs BF16` | `KL vs BF16` | `Top-1` Match | Flip `[0, 0.25)` | Flip `[0.25, 0.5)` | Flip `[0.5, 1.0)` | Flip `[1.0, 2.0)` | Flip `[2.0, 4.0)` | Flip `[4.0, ∞)` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`0_bf16_stock`** (Teacher) | `311.16 MB` | `1.960762` | `+0.000000` | `0.000000` | `100.00%` | `0.000%` | `0.000%` | `0.000%` | `0.000%` | `0.000%` | `0.000%` |
 | `diag_ptq_unrot_ue8m0_mxfp8` *(no `H_1024`)* | `160.44 MB` | `1.964523` | `+0.003761` | `0.004914` | `95.64%` | `37.418%` | `7.551%` | `0.237%` | `0.000%` | `0.000%` | `0.000%` |
-| `ptq_ue8m0_mxfp8` (PTQ) | `160.44 MB` | `1.963749` | `+0.002987` | `0.003230` | `96.43%` | `33.149%` | `4.135%` | `0.053%` | **`0.000%`** | **`0.000%`** | **`0.000%`** |
+| `ptq_ue8m0_mxfp8` (PTQ) | `160.44 MB` | `1.963749` | `+0.002987` | `0.003230` | `96.43%` | `33.149%` | `4.135%` | `0.053%` | `0.000%` | `0.000%` | `0.000%` |
 | **`qat_kl_ue8m0_mxfp8` (QAT-KL)** | **`160.44 MB`** | **`1.961475`** | **`+0.000713`** | **`0.001232`** | **`97.49%`** | **`26.106%`** | **`0.447%`** | **`0.0003%`** | **`0.000%`** | **`0.000%`** | **`0.000%`** |
 | `ptq_nvfp4_hot8k` (PTQ) | `92.06 MB` | `1.972384` | `+0.011622` | `0.011810` | `94.90%` | `37.713%` | `10.735%` | `2.483%` | `0.176%` | `0.0005%` | `0.000%` |
 | **`qat_kl_nvfp4_hot8k` (QAT-KL)** | **`92.06 MB`** | **`1.962659`** | **`+0.001897`** | **`0.002948`** | **`96.97%`** | **`28.688%`** | **`2.787%`** | **`0.159%`** | **`0.002%`** | **`0.000%`** | **`0.000%`** |
@@ -79,15 +80,32 @@ Post-hoc replacement (`PTQ`) of a BF16-trained LM-Head introduces quantization s
 | `ptq_nvfp4_pure` (PTQ) | `87.52 MB` | `1.997524` | `+0.036762` | `0.035413` | `89.27%` | `50.948%` | `34.028%` | `13.582%` | `1.236%` | `0.003%` | `0.000%` |
 | **`qat_kl_nvfp4_pure` (QAT-KL)** | **`87.52 MB`** | **`1.968306`** | **`+0.007544`** | **`0.008852`** | **`94.31%`** | **`42.356%`** | **`13.706%`** | **`1.592%`** | **`0.020%`** | **`0.000%`** | **`0.000%`** |
 
-*(Token counts per BF16 `top1 - top2` logit margin bucket across all 5 domains: `[0, 0.25): 199,084`, `[0.25, 0.5): 219,677`, `[0.5, 1.0): 331,787`, `[1.0, 2.0): 397,041`, `[2.0, 4.0): 381,969`, `[4.0, ∞): 575,786`.)*
+*(Token counts per BF16 `top1 - top2` logit margin bucket: `[0, 0.25): 199,084`, `[0.25, 0.5): 219,677`, `[0.5, 1.0): 331,787`, `[1.0, 2.0): 397,041`, `[2.0, 4.0): 381,969`, `[4.0, ∞): 575,786`. Across calibrated QAT-KL arms, `98.1%` [`qat_kl_ue8m0_mxfp8`], `89.6%` [`qat_kl_nvfp4_hot8k`], and `70.4%` [`qat_kl_nvfp4_pure`] of remaining flips lie inside `[0, 0.25)` [`>95.5%` inside `[0, 0.5)`], with `0 / 957,755` flips at `margin >= 2.0`. An archived uncalibrated run with `AdamW(peak_lr=5e-4, eps=1e-8)` is preserved verbatim in [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report_lr5e4_overlr_diag.json`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report_lr5e4_overlr_diag.json) showing how small `eps=1e-8` over-steps quiet vocab rows.)*
 
-**Key Inference Takeaways:**
-1. **QAT-KL Improves All Three Formats Monotonically (`4.0x–6.1x` `Δnats` Reduction):**
-   - `qat_kl_ue8m0_mxfp8` (`160.44 MB`, `1.94x` smaller): cuts `Δnats` **`4.2x`** (`+0.002987 -> +0.000713`), cuts `KL` **`2.6x`** (`0.003230 -> 0.001232`), reaches `97.49%` top-1 agreement, and produces only **`1` flip out of `1,686,583` tokens with BF16 margin `>= 0.5`** (`0 / 1,354,796` at `margin >= 1.0`).
-   - `qat_kl_nvfp4_hot8k` (`92.06 MB`, `3.38x` smaller, `+4.54 MB` over pure FP4): cuts `Δnats` **`6.1x`** (`+0.011622 -> +0.001897`), cuts `KL` **`4.0x`** (`0.011810 -> 0.002948`), reaches `96.97%` top-1 agreement (`0 / 957,755` flips at `margin >= 2.0`, `9 / 397,041 = 0.002%` at `[1.0, 2.0)`), **outperforming zero-training `ptq_ue8m0_mxfp8` on every metric at `1.74x` smaller memory**.
-   - `qat_kl_nvfp4_pure` (`87.52 MB`, `3.56x` smaller): cuts `Δnats` **`4.9x`** (`+0.036762 -> +0.007544`), cuts `KL` **`4.0x`**, raises top-1 agreement `+5.04 pp` (`89.27% -> 94.31%`), and cuts `[1.0, 2.0)` flips **`62x`** (`1.236% -> 0.020%`, `0 / 957,755` flips at `margin >= 2.0`).
-2. **Where Remaining Flips Live:** Across calibrated QAT-KL arms, **`98.1%`** (`qat_kl_ue8m0_mxfp8`), **`89.6%`** (`qat_kl_nvfp4_hot8k`), and **`70.4%`** (`qat_kl_nvfp4_pure`) of all top-1 flips occur strictly inside the near-tie `[0, 0.25)` logit-margin bucket (`>95.5%` within `[0, 0.5)` across all three arms), while high-confidence decisions (`margin >= 2.0`, `957,755` tokens) exhibit **`0.000%` flips (`0 / 957,755`)** across all three formats.
-3. **Optimizer Hyperparameter Sensitivity (Archived Transparently):** An initial uncalibrated QAT-KL run with `AdamW(peak_lr=5e-4, eps=1e-8)` (preserved in [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report_lr5e4_overlr_diag.json`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/infer_1plus6_report_lr5e4_overlr_diag.json)) degraded `ue8m0_mxfp8` (`KL: 0.00323 -> 0.01070`) and `nvfp4_hot8k` (`KL: 0.01181 -> 0.01314`) because small `eps=1e-8` amplified `~1e-7` gradients on rare vocab rows into full `±5e-4` steps. Damping quiet rows via `lr=3e-5, eps=1e-6` completely eliminated this overshoot.
+### 2.2 Official-Aligned Downstream Benchmarks with 3-Seed QAT-KL & Paired Tests (`v0.6`, `17,879` Questions)
+
+To quantify real-world accuracy impact beyond perplexity without wasting compute re-running deterministic evaluations, PTQ arms run once (`variance = 0`) while QAT-KL arms are distilled across **3 independent seeds (`20261215`, `20261216`, `20261217`)**, reporting `mean ± std`, exact two-sided McNemar p-values, and 10,000× paired Bootstrap 95% CIs vs `0_bf16_stock` (raw report & per-question 0/1 arrays: [`studies/v06_downstream_benchmarks_1plus6/downstream_1plus6_report.json`](studies/v06_downstream_benchmarks_1plus6/downstream_1plus6_report.json), [`per_question_correct.npz`](studies/v06_downstream_benchmarks_1plus6/per_question_correct.npz)):
+
+| Arm (`Qwen/Qwen3-0.6B-Base`, `15` evaluated arms) | `MMLU` 5-shot *(Pure OOD, `N=14,042`)* | `C-Eval` 5-shot *(Pure OOD, `N=1,346`)* | `ARC-C` 25-shot `acc_norm` *(Pure OOD, `N=1,172`)* | `GSM8K` 8-shot greedy *(0-Overlap In-Dom, `N=1,319`)* | `GSM8K` Exact-Text Match |
+|---|---:|---:|---:|---:|---:|
+| **`0_bf16_stock`** (`311.16 MB`) | `52.40%` (`0.00pp`) | `56.17%` (`0.00pp`) | `44.71%` (`0.00pp`) | **`58.38%`** (`0.00pp`) | `100.0%` |
+| `diag_ptq_unrot_ue8m0_mxfp8` *(no `H`)* | `52.12%` (`-0.28pp`, `p=0.21`) | `56.24%` (`+0.07pp`, `p=1.00`) | `44.97%` (`+0.26pp`, `p=0.66`) | `57.85%` (`-0.53pp`, `p=0.55`) | `33.8%` |
+| `ptq_ue8m0_mxfp8` (`160.44 MB`) | `52.56%` (`+0.16pp`, `p=0.42`) | `55.50%` (`-0.67pp`, `p=0.26`) | `45.56%` (`+0.85pp`, `p=0.03`) | `57.24%` (`-1.14pp`, `p=0.13`) | `43.7%` |
+| **`qat_kl_ue8m0_mxfp8` (3-seed)** | **`52.45% ± 0.04%`** (`+0.05pp`, `min_p=0.45`) | **`56.29% ± 0.48%`** (`+0.12pp`, `min_p=0.21`) | **`45.02% ± 0.05%`** (`+0.31pp`, `min_p=0.29`) | **`57.59% ± 0.75%`** (`-0.78pp`, `min_p=0.04`) | **`52.5%`** |
+| `ptq_nvfp4_hot8k` (`92.06 MB`) | `52.56%` (`+0.16pp`, `p=0.42`)* | `55.50%` (`-0.67pp`, `p=0.26`)* | `44.80%` (`+0.09pp`, `p=1.00`) | `56.94%` (`-1.44pp`, `p=0.08`) | `39.6%` |
+| **`qat_kl_nvfp4_hot8k` (3-seed)** | **`52.50% ± 0.08%`** (`+0.10pp`, `min_p=0.22`) | **`56.22% ± 0.19%`** (`+0.05pp`, `min_p=0.71`) | **`44.57% ± 0.13%`** (`-0.14pp`, `min_p=0.65`) | **`57.75% ± 0.48%`** (`-0.63pp`, `min_p=0.22`) | **`46.1%`** |
+| `diag_ptq_unrot_nvfp4_pure` *(no `H`)* | `51.82%` (`-0.58pp`, `p=0.055`) | `55.65%` (`-0.52pp`, `p=0.66`) | `44.97%` (`+0.26pp`, `p=0.81`) | `56.94%` (`-1.44pp`, `p=0.20`) | `8.0%` |
+| `ptq_nvfp4_pure` (`87.52 MB`) | `51.82%` (`-0.58pp`, `p=0.061`) | `56.46%` (`+0.30pp`, `p=0.79`) | `44.88%` (`+0.17pp`, `p=0.90`) | `57.16%` (`-1.21pp`, `p=0.28`) | `9.6%` |
+| **`qat_kl_nvfp4_pure` (3-seed)** | `52.26% ± 0.33%` (`-0.14pp`, `min_p=0.03`) | `55.65% ± 0.58%` (`-0.52pp`, `min_p=0.28`) | `44.54% ± 0.51%` (`-0.17pp`, `min_p=0.22`) | **`56.56% ± 0.15%`** (`-1.82pp`, `min_p=0.02`) | `24.2%` |
+
+*\*Methodological note on `ptq_nvfp4_hot8k`: single-token multiple-choice options (`" A".." D"`, `"A".."D"`) all reside inside the Top-8K hot vocabulary, so zero-training `ptq_nvfp4_hot8k` shares the exact same `UE8M0-MXFP8` choice rows as `ptq_ue8m0_mxfp8` on `MMLU` and `C-Eval` (whereas full-vocab `ARC-Challenge` completion log-likelihood and autoregressive `GSM8K` CoT exercise all `151,936` rows).*
+
+**Honest Interpretation of Downstream Results:**
+1. **Pure OOD Multiple-Choice (`MMLU 14,042`, `C-Eval 1,346`, `ARC-C 1,172`):** Both `qat_kl_ue8m0_mxfp8` (`160.4 MB`) and `qat_kl_nvfp4_hot8k` (`92.1 MB`, `3.38x` compression) track `0_bf16_stock` within sampling noise (`|Δ| <= 0.31 pp`, all 3-seed `min_p >= 0.21`), with tight seed variance on `MMLU` (`±0.04%` / `±0.08%`). Zero-training `ptq_nvfp4_pure` drops `-0.58 pp` (`-82` net questions on `MMLU`, `p=0.061`); `QAT-KL` recovers most of this loss (`52.26% ± 0.33%`, `-0.14 pp`).
+2. **Multi-Step Autoregressive `GSM8K` (`1,319` Qs) Shows Real Lossy Trade-Offs:**
+   - **All post-hoc quantized heads incur measurable generation loss and trajectory divergence** — even `qat_kl_ue8m0_mxfp8` averages **`-0.78 ± 0.75 pp`** (`seeds=[58.45%, 57.24%, 57.09%]`) with `52.5%` exact-text match (`47.5%` of CoT chains diverge at least once).
+   - **`qat_kl_nvfp4_hot8k` (`92.06 MB`, `+4.54 MB` over pure FP4) is the clear low-memory Pareto winner:** recovers `+0.81 pp` over PTQ (`56.94% -> 57.75% ± 0.48%`, `-0.63 pp`, `min_p = 0.22`), matches 8-bit `qat_kl_ue8m0_mxfp8` (`57.59%`) at `1.74x` smaller memory, and boosts exact CoT text match to `46.1%`.
+   - **Negative Result Preserved (`qat_kl_nvfp4_pure`):** Quantizing all `151,936` rows (including digits and arithmetic operators) to 4-bit leaves a persistent **`-1.82 ± 0.15 pp`** drop on `GSM8K` (`56.56%`, `min_p = 0.021`, `24.2%` exact text match) even after `QAT-KL` — confirming why `Hot-8K` protection is structurally necessary for 4-bit inference heads.
 
 ---
 
@@ -108,11 +126,11 @@ Measured directly on `g4_card_1` ([`studies/v05_infer_1plus6_and_mxfp8_ue8m0/tim
 | `128` | `0.2488 ms` | `0.1416 ms` (`M_pad=128`) | **`1.756x`** | `0.1736 / 0.0895 / 0.0488 ms` |
 | `4096` | `3.3302 ms` | `2.8709 ms` (`M_pad=4096`) | `1.160x` | Compute-bound regime |
 
-- **Memory-Bandwidth vs Tile-Padding Overhead (`M=1..16`):** At tiny decode batch sizes, cuBLASLt `VEC32_UE8M0` pads `M` to `128` (paying a fixed `0.1416 ms` floor vs `0.0895 ms` MXFP8 GDDR7 bandwidth floor, `63%` BW efficiency) and still outperforms BF16 (`0.209–0.217 ms`, `1.47–1.53x`). Custom decode PTX kernels that unpack 4-bit/8-bit weights into `mma.sync.aligned.m16n8k16.f16` (rather than native Blackwell `tcgen05` hardware block-scaled MMA) remain **unpack-ALU limited at `M >= 4`** and incur fixed `H_1024` FWHT launch latency (`~0.01–0.02 ms`). Consequently, measured decode latencies reflect current kernel ceilings, **not** Blackwell's native `tcgen05` hardware limit.
+- **Memory-Bandwidth vs Tile-Padding Overhead (`M=1..16`):** At tiny decode batch sizes, cuBLASLt `VEC32_UE8M0` pads `M` to `128` (`0.1416 ms` floor vs `0.0895 ms` MXFP8 GDDR7 bandwidth floor, `63%` BW efficiency) and still outperforms BF16 (`0.209–0.217 ms`, `1.47–1.53x`). Custom decode PTX kernels that unpack 4-bit/8-bit weights into `mma.sync.aligned.m16n8k16.f16` (rather than native Blackwell `tcgen05` hardware block-scaled MMA) remain **unpack-ALU limited at `M >= 4`** and incur fixed `H_1024` FWHT launch latency (`~0.01–0.02 ms`). Consequently, measured decode latencies reflect current kernel ceilings, **not** Blackwell's native `tcgen05` hardware limit.
 - **Training Backward Bottlenecks (`M=4096`):**
-  1. Forward logits (`F.linear(hc_bf16, W_bf16)`) remain full BF16 and the `64x64` dual-quantizer reads BF16 logits from HBM twice (Pass 1 stats + Pass 2 dual quantization); fusing forward logits or chunk-level tiling offers further headroom.
-  2. `2-Stage NVFP4` launches 3 NVFP4 GEMMs (`dH_w0`, `dH_w1`, `dW`) plus an unfused `fp32 -> bf16` cast before the spike epilogue, yet still beats 2-GEMM `UE8M0-MXFP8` (`3.93x` vs `2.55x` head-only) because Blackwell `sm_120a` FP4 Tensor Cores deliver `2x` the compute throughput and `0.5x` the operand bandwidth of FP8.
-  3. Whole-model E2E training speedup (`1.185x` NVFP4 / `1.146x` MXFP8) is **Amdahl-bounded** by the 28-layer BF16 SDPA trunk (~74% of step time); architectures with larger `V / D` ratios or shallower trunks gain proportionally more E2E speedup.
+  1. Forward logits (`F.linear(hc_bf16, W_bf16)`) remain full BF16 (`13.3 ms / 35.9 ms`) and the `64x64` dual-quantizer reads BF16 logits from HBM twice (Pass 1 stats + Pass 2 dual quantization); fusing forward logits or chunk-level tiling offers remaining headroom.
+  2. `2-Stage NVFP4` launches 3 NVFP4 GEMMs (`dH_w0`, `dH_w1`, `dW`) plus an unfused `fp32 -> bf16` cast before the spike epilogue, yet beats 2-GEMM `UE8M0-MXFP8` (`3.93x` vs `2.55x` head-only) because Blackwell `sm_120a` FP4 Tensor Cores deliver `2x` the compute throughput and `0.5x` the operand bandwidth of FP8.
+  3. Whole-model E2E speedup (`1.185x` NVFP4 / `1.146x` MXFP8) is **Amdahl-bounded** by the unchanged 28-layer BF16 SDPA trunk (`79.1%` of BF16 step time). Pairing this LM-Head with FP8/FP4 Transformer trunk linear layers (or larger `V / D` vocabularies such as `248K`) shifts a much larger share of step time into the LM-Head and amplifies E2E gains.
 
 ---
 
@@ -123,46 +141,29 @@ Measured directly on `g4_card_1` ([`studies/v05_infer_1plus6_and_mxfp8_ue8m0/tim
 - **1-Stage `UE8M0-MXFP8` (`csrc/spike_split_mxfp8_ue8m0.cuh`):** Exact FP32 `(y, top1)` spike bypass + `c_max = 384.0f` 1-pass `64x64` SMEM FP32-staged dual-layout (`cvt.rn.satfinite.e4m3x2.f32`, round-up power-of-two `1x32 UE8M0` scales satisfying $224 d < \text{amax} \le 448 d$ with zero overflow/NaN) + exact FP64 (`double`) independent dual zero-sum (`7.75e-8` / `7.18e-8` decoded FP64 residual) + native cuBLASLt `CUBLASLT_MATMUL_MATRIX_SCALE_VEC32_UE8M0` FP32 `dH`/`dW` output (0 spills across all 6 kernels, `1.45e-8` synthetic GEMM parity vs FP64).
 
 ### 4.2 Independent Audit Trail (`gemini-4-neon`, `reasoning_effort=medium`)
-- **`v0.4` R0 / R1 / R2 / R3 Audits (All `PASS`, `25/25` hashes intact in [`audit/SHA256SUMS.txt`](audit/SHA256SUMS.txt)):**
-  - [`audit/r0_signoff.md`](audit/r0_signoff.md) (`R0_VERDICT: PASS`), [`audit/r1_blind_decision.md`](audit/r1_blind_decision.md) (`R1_BLIND_INTEGRITY_VERDICT: PASS`, `R1_PAIRED_CLOSENESS_64M_BOTH_ASSIGNMENTS: PASS`, `R1_BASELINE_VS_C0_SANITY_GUARD: TRIGGERED_EXPLORATORY_QUALIFICATION`), [`audit/r2_engineering_unblind_decision.md`](audit/r2_engineering_unblind_decision.md) (`R2_*_VERDICT: PASS`, `46,848` verified native-FP32 NVFP4 GEMMs), [`audit/r3_release_decision.md`](audit/r3_release_decision.md) (`R3_VERDICT: PASS`).
-- **`v0.5` Independent Audit ([`studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/v05_audit_decision.md`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/v05_audit_decision.md)):**
-  - Verifies `25/25` `v0.4` sealed hashes untouched, `v0.5` [`SHA256SUMS.txt`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/SHA256SUMS.txt), Track 1 `1+6` disjoint corpus & real-discrete-weight evaluation, Track 2 `UE8M0-MXFP8` P1 / 3-way timing / 64M logs, exact README numerical fidelity, and zero secrets/host-path/private-code leakage.
+- **`v0.4` R0–R3 Audits (`25/25` hashes intact in [`audit/SHA256SUMS.txt`](audit/SHA256SUMS.txt)):** [`r0_signoff.md`](audit/r0_signoff.md), [`r1_blind_decision.md`](audit/r1_blind_decision.md), [`r2_engineering_unblind_decision.md`](audit/r2_engineering_unblind_decision.md), [`r3_release_decision.md`](audit/r3_release_decision.md) — all `PASS`.
+- **`v0.5` Audit (`16/16` hashes intact in [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/SHA256SUMS.txt`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/SHA256SUMS.txt)):** [`studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/v05_audit_decision.md`](studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/v05_audit_decision.md) — `V05_AUDIT_VERDICT: PASS`.
+- **`v0.6` Downstream Audit (`4/4` hashes intact in [`studies/v06_downstream_benchmarks_1plus6/audit/SHA256SUMS.txt`](studies/v06_downstream_benchmarks_1plus6/audit/SHA256SUMS.txt)):** [`studies/v06_downstream_benchmarks_1plus6/audit/v06_audit_decision.md`](studies/v06_downstream_benchmarks_1plus6/audit/v06_audit_decision.md) — independently recomputes all 4 benchmark accuracies, 3-seed `mean ± std`, McNemar exact p-values, and Bootstrap 95% CIs directly from `per_question_correct.npz`.
 
 ---
 
-## 5. Repository Layout & Reproduction Guide
+## 5. Repository Layout & Verification
 
 ```text
-csrc/                                  Standalone Blackwell sm_120a CUDA C++/PTX extensions
-  spike_split_nvfp4.cuh                v0.4 2-Stage Residual NVFP4 kernels (sealed)
-  launch.h, launch.cu, bindings.cpp    v0.4 cuBLASLt VEC16_UE4M3 plan cache & bindings (sealed)
-  spike_split_mxfp8_ue8m0.cuh          v0.5 additive 1-Stage UE8M0-MXFP8 kernels
-  mxfp8_launch.{h,cu}, mxfp8_bindings.cpp  v0.5 cuBLASLt VEC32_UE8M0 plan cache & bindings
-spike_split_lmhead/
-  ops.py, adapter.py                   v0.4 NVFP4 autograd ops, Qwen3 adapter & receipts (sealed)
-  mxfp8_ops.py                         v0.5 additive UE8M0-MXFP8 autograd ops & cache
-scripts/
-  verify_synthetic.py, prepare_public_data.py, run_p1_gates.py, run_timing_abba.py,
-  run_paired_train.py, run_eval_bf16.py, build_prereg.py, recompute_and_seal.py
-  run_infer_1plus6_qat_distill.py      v0.5 Track 1 controlled 1+6 PTQ vs QAT-KL study
-  run_mxfp8_ue8m0_study.py             v0.5 Track 2 UE8M0-MXFP8 P1, 3-way timing & 64M trainer
+csrc/                                  Standalone Blackwell sm_120a CUDA C++/PTX extensions (NVFP4 + UE8M0-MXFP8)
+spike_split_lmhead/                    Architecture-agnostic Python package (ops.py, adapter.py, mxfp8_ops.py)
+scripts/                               Public reproduction, P1 gates, timing, 64M train, 1+6 & v0.6 downstream eval
 prereg/, hardware/, ablation/, X/, Y/, audit/   Sealed v0.4 protocol, logs & R0–R3 audits
 studies/v031_1stage_pilot_negative/             Archived negative 1-stage NVFP4 8M pilot
-studies/v05_infer_1plus6_and_mxfp8_ue8m0/       v0.5 spec, Track 1 (1+6), Track 2 (UE8M0) & audit
+studies/v05_infer_1plus6_and_mxfp8_ue8m0/       v0.5 spec, Track 1 (1+6 NLL/KL/flip), Track 2 (UE8M0) & audit
+studies/v06_downstream_benchmarks_1plus6/       v0.6 spec, 3-seed MMLU/C-Eval/ARC-C/GSM8K report, per-Q npz & audit
 ```
 
-### Quick Verification (Blackwell `sm_120a`, CUDA `13.0+`, `ninja`)
+### Verify All Sealed Cryptographic Hashes Locally (No GPU Required)
 ```bash
-# 1. Verify sealed v0.4 & v0.5 cryptographic hashes locally (no GPU required)
 sha256sum -c audit/SHA256SUMS.txt
 sha256sum -c studies/v05_infer_1plus6_and_mxfp8_ue8m0/audit/SHA256SUMS.txt
-
-# 2. 30-second zero-download Blackwell NVFP4 self-test
-python -u scripts/verify_synthetic.py
-
-# 3. Reproduce v0.5 Track 1 (1+6 PTQ vs QAT-KL) and Track 2 (UE8M0-MXFP8 P1 + 3-way timing + 64M)
-python -u scripts/run_infer_1plus6_qat_distill.py --model-dir ./public_qwen3_06b_base --data-dir ./public_qwen3_data --cache-dir ./distill_cache --out-json ./infer_1plus6_report.json --peak-lr 3e-5 --min-lr 1e-6 --adam-eps 1e-6
-python -u scripts/run_mxfp8_ue8m0_study.py --stage all --model-dir ./public_qwen3_06b_base --data-dir ./public_qwen3_data --out-dir ./repro_mxfp8
+sha256sum -c studies/v06_downstream_benchmarks_1plus6/audit/SHA256SUMS.txt
 ```
 
 ## License
