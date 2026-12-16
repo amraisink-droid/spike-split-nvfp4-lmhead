@@ -1,0 +1,561 @@
+{
+  "arm": "nvfp4_1stage_no_zs",
+  "steps": 3052,
+  "lr_total_steps": 12208,
+  "tokens_total": 200015872,
+  "diverged_early": false,
+  "elapsed_s": 947.8,
+  "median_ms_per_step": 308.61,
+  "median_tok_per_s": 212361.5,
+  "peak_alloc_gb": 13.635,
+  "nan_steps": 0,
+  "grad_spikes_gt5": 0,
+  "receipt": {
+    "arm_ce_calls": 12208,
+    "nvfp4_dh_native_fp32": true,
+    "nvfp4_dw_native_fp32": true,
+    "nvfp4_dw_scratches_allocated": 0,
+    "residual_w_stage2": false
+  },
+  "final_full_val_fw_loss": 4.00837,
+  "final_full_val_fw_ppl": 55.057,
+  "final_full_wt2_loss": 4.74742,
+  "final_full_wt2_ppl": 115.286,
+  "freq_buckets_and_logits": {
+    "freq_bucket_ce": {
+      "top_1k": {
+        "ce": 2.81389,
+        "tokens": 341823
+      },
+      "mid_1k_10k": {
+        "ce": 5.61281,
+        "tokens": 124979
+      },
+      "tail_10k_50k": {
+        "ce": 7.28609,
+        "tokens": 55819
+      },
+      "seen_rare_gt_50k": {
+        "ce": 12.5099,
+        "tokens": 1628
+      },
+      "unseen_zero_train": {
+        "ce": 14.76421,
+        "tokens": 39
+      }
+    },
+    "eval_logit_abs_max": 25.5,
+    "eval_logit_std_mean": 3.747
+  },
+  "base_gen_summary": {
+    "greedy_collapse_count": 12,
+    "sample_collapse_count": 4,
+    "sample_mean_distinct2": 0.6271,
+    "sample_mean_rep4": 0.2366
+  },
+  "eval_curve": [
+    {
+      "step": 0,
+      "tokens_m": 0.0,
+      "val_fw_loss": 12.03194,
+      "val_fw_ppl": 168037.54,
+      "wt2_ppl": 170396.55
+    },
+    {
+      "step": 1526,
+      "tokens_m": 100.01,
+      "val_fw_loss": 4.28702,
+      "val_fw_ppl": 72.75,
+      "wt2_loss": 5.15418,
+      "wt2_ppl": 173.15
+    },
+    {
+      "step": 3052,
+      "tokens_m": 200.02,
+      "val_fw_loss": 3.98109,
+      "val_fw_ppl": 53.58,
+      "wt2_loss": 4.74742,
+      "wt2_ppl": 115.29
+    }
+  ],
+  "train_curve": [
+    {
+      "step": 200,
+      "tokens_m": 13.11,
+      "train_loss": 8.19338,
+      "lr": 0.0003,
+      "gnorm_preclip": 0.7149,
+      "lm_head_gnorm_preclip": 0.2486,
+      "W_rms": 0.5731,
+      "W_aniso": 0.56774,
+      "ms_step": 308.1
+    },
+    {
+      "step": 400,
+      "tokens_m": 26.21,
+      "train_loss": 5.82609,
+      "lr": 0.0006,
+      "gnorm_preclip": 0.5973,
+      "lm_head_gnorm_preclip": 0.2652,
+      "W_rms": 0.941,
+      "W_aniso": 0.79011,
+      "ms_step": 308.3
+    },
+    {
+      "step": 600,
+      "tokens_m": 39.32,
+      "train_loss": 5.2849,
+      "lr": 0.0005996,
+      "gnorm_preclip": 0.4745,
+      "lm_head_gnorm_preclip": 0.2201,
+      "W_rms": 1.176,
+      "W_aniso": 0.83135,
+      "ms_step": 308.5
+    },
+    {
+      "step": 800,
+      "tokens_m": 52.43,
+      "train_loss": 4.92906,
+      "lr": 0.0005985,
+      "gnorm_preclip": 0.4608,
+      "lm_head_gnorm_preclip": 0.2238,
+      "W_rms": 1.3214,
+      "W_aniso": 0.8471,
+      "ms_step": 308.0
+    },
+    {
+      "step": 1000,
+      "tokens_m": 65.54,
+      "train_loss": 4.71399,
+      "lr": 0.0005966,
+      "gnorm_preclip": 0.406,
+      "lm_head_gnorm_preclip": 0.2318,
+      "W_rms": 1.4097,
+      "W_aniso": 0.85505,
+      "ms_step": 308.3
+    },
+    {
+      "step": 1200,
+      "tokens_m": 78.64,
+      "train_loss": 4.52166,
+      "lr": 0.0005939,
+      "gnorm_preclip": 0.372,
+      "lm_head_gnorm_preclip": 0.224,
+      "W_rms": 1.4697,
+      "W_aniso": 0.85976,
+      "ms_step": 308.6
+    },
+    {
+      "step": 1400,
+      "tokens_m": 91.75,
+      "train_loss": 4.41592,
+      "lr": 0.0005905,
+      "gnorm_preclip": 0.3917,
+      "lm_head_gnorm_preclip": 0.245,
+      "W_rms": 1.5311,
+      "W_aniso": 0.86287,
+      "ms_step": 308.0
+    },
+    {
+      "step": 1600,
+      "tokens_m": 104.86,
+      "train_loss": 4.35459,
+      "lr": 0.0005864,
+      "gnorm_preclip": 0.3893,
+      "lm_head_gnorm_preclip": 0.2453,
+      "W_rms": 1.589,
+      "W_aniso": 0.86551,
+      "ms_step": 308.2
+    },
+    {
+      "step": 1800,
+      "tokens_m": 117.96,
+      "train_loss": 4.26043,
+      "lr": 0.0005815,
+      "gnorm_preclip": 0.3429,
+      "lm_head_gnorm_preclip": 0.2137,
+      "W_rms": 1.6086,
+      "W_aniso": 0.86758,
+      "ms_step": 308.6
+    },
+    {
+      "step": 2000,
+      "tokens_m": 131.07,
+      "train_loss": 4.23947,
+      "lr": 0.0005759,
+      "gnorm_preclip": 0.4369,
+      "lm_head_gnorm_preclip": 0.3275,
+      "W_rms": 1.6471,
+      "W_aniso": 0.86899,
+      "ms_step": 308.1
+    },
+    {
+      "step": 2200,
+      "tokens_m": 144.18,
+      "train_loss": 4.14359,
+      "lr": 0.0005697,
+      "gnorm_preclip": 0.3762,
+      "lm_head_gnorm_preclip": 0.2515,
+      "W_rms": 1.6716,
+      "W_aniso": 0.87006,
+      "ms_step": 308.3
+    },
+    {
+      "step": 2400,
+      "tokens_m": 157.29,
+      "train_loss": 4.15921,
+      "lr": 0.0005627,
+      "gnorm_preclip": 0.4065,
+      "lm_head_gnorm_preclip": 0.2998,
+      "W_rms": 1.7038,
+      "W_aniso": 0.8706,
+      "ms_step": 308.6
+    },
+    {
+      "step": 2600,
+      "tokens_m": 170.39,
+      "train_loss": 4.09114,
+      "lr": 0.0005551,
+      "gnorm_preclip": 0.4065,
+      "lm_head_gnorm_preclip": 0.3104,
+      "W_rms": 1.7434,
+      "W_aniso": 0.87097,
+      "ms_step": 308.1
+    },
+    {
+      "step": 2800,
+      "tokens_m": 183.5,
+      "train_loss": 4.10129,
+      "lr": 0.0005468,
+      "gnorm_preclip": 0.4581,
+      "lm_head_gnorm_preclip": 0.3649,
+      "W_rms": 1.7743,
+      "W_aniso": 0.87095,
+      "ms_step": 308.5
+    },
+    {
+      "step": 3000,
+      "tokens_m": 196.61,
+      "train_loss": 4.00854,
+      "lr": 0.000538,
+      "gnorm_preclip": 0.4711,
+      "lm_head_gnorm_preclip": 0.3849,
+      "W_rms": 1.8009,
+      "W_aniso": 0.87048,
+      "ms_step": 308.6
+    },
+    {
+      "step": 3052,
+      "tokens_m": 200.02,
+      "train_loss": 4.04037,
+      "lr": 0.0005356,
+      "gnorm_preclip": 0.4381,
+      "lm_head_gnorm_preclip": 0.3489,
+      "W_rms": 1.8075,
+      "W_aniso": 0.87048,
+      "ms_step": 308.4
+    }
+  ],
+  "base_generations": [
+    {
+      "prompt": "Photosynthesis is the biological process by which green plants",
+      "greedy_text": " are grown. The process of decomposition is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition process is called the decomposition process. The decomposition",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1042,
+        "distinct_2": 0.1474,
+        "distinct_3": 0.1702,
+        "rep_4gram_rate": 0.828,
+        "collapsed": true
+      },
+      "sample_text": " grow in their way. In order to promote the cycle of plants to grow and grow, the plants are able to grow in their natural environment, which is why we have them in the process. If you are interested in this method, you may be able to download the book and print it to the public.",
+      "sample_metrics": {
+        "len": 62,
+        "stopped_cleanly": true,
+        "hit_nonfinite": false,
+        "distinct_1": 0.6129,
+        "distinct_2": 0.9344,
+        "distinct_3": 0.9833,
+        "rep_4gram_rate": 0.0,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "The Industrial Revolution began in Britain in the late 18th century because",
+      "greedy_text": " of the lack of a centralized government. The Industrial Revolution was a period of great political and political turmoil. The Industrial Revolution was a period of great political and political turmoil. The Industrial Revolution was a period of great political and political turmoil. The Industrial Revolution was a period of great political and political turmoil. The Industrial Revolution was a period of great political and political turmoil. The Industrial Revolution was a period of great political and political turmoil. The Industrial Revolution was a period of great political and",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1667,
+        "distinct_2": 0.2105,
+        "distinct_3": 0.2128,
+        "rep_4gram_rate": 0.7849,
+        "collapsed": true
+      },
+      "sample_text": " the market and trade in the Industrial Revolution were in its infancy. It was the beginning of the Industrial Revolution.\nThe Industrial Revolution was started by the Second World War and the Second World War. The Second World War lasted from 1804 through 1941. The Second World War was fought by the First World War and was the First World War. During this time, the Second World War was the Second World War. The Second World War was the Second World",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3958,
+        "distinct_2": 0.6,
+        "distinct_3": 0.734,
+        "rep_4gram_rate": 0.172,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "In computer science, a hash table provides average O(1) lookup time by",
+      "greedy_text": " a second (a) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and a second (b) and",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.0729,
+        "distinct_2": 0.0842,
+        "distinct_3": 0.0957,
+        "rep_4gram_rate": 0.8925,
+        "collapsed": true
+      },
+      "sample_text": " an average of 0.1 to 2.1. The database provides maximum O(1) data at 3.1 (4) and the format of the database is 0.1 (5) of the database.",
+      "sample_metrics": {
+        "len": 48,
+        "stopped_cleanly": true,
+        "hit_nonfinite": false,
+        "distinct_1": 0.5417,
+        "distinct_2": 0.8298,
+        "distinct_3": 0.913,
+        "rep_4gram_rate": 0.0222,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "Water boils at 100 degrees Celsius at sea level, however on top of a high mountain",
+      "greedy_text": ", the sea is not a good place to go. The sea is a good place to go, but it is a good place to go. The sea is a good place to go, but it is a good place to go. The sea is a good place to go, but it is a good place to go. The sea is a good place to go, but it is a good place to go. The sea is a good place to go, but it is a",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1458,
+        "distinct_2": 0.1789,
+        "distinct_3": 0.2021,
+        "rep_4gram_rate": 0.7849,
+        "collapsed": true
+      },
+      "sample_text": ", there are plenty of natural resources in the Southern Ocean. There are some land that has been found on the shore of the Mediterranean Sea, but the ocean is still far from the sea. The sea is very cold and the ocean is not very cold and the sea is not very cold. The sea is very cold and the sea is very cold and there is little water. The ocean is not very cold and the sea is very cold and the sea is very cold and there is",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3854,
+        "distinct_2": 0.5579,
+        "distinct_3": 0.6383,
+        "rep_4gram_rate": 0.3011,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "To solve the linear equation 3x + 7 = 22, we first",
+      "greedy_text": " use the equation 3x + 7 = 22. We then use the equation 3x + 7 = 22. We then use the equation 3x + 7 = 22. We then use the equation 3x + 7 = 22. We then use the equation 3x + 7 = 22. We then use the equation 3x + 7 = 22. We then",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1354,
+        "distinct_2": 0.1684,
+        "distinct_3": 0.1702,
+        "rep_4gram_rate": 0.828,
+        "collapsed": true
+      },
+      "sample_text": " use a 15 x 15 x 15 x 15 = 22. The equation is:\n1 = 15 x 15 = 22\n2 = 25 x 15 x 15 x 15 = 22\n3 = 24 x 15 x 15 x 15 x 15 x 15 x 15 x 15 x",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1667,
+        "distinct_2": 0.2632,
+        "distinct_3": 0.3298,
+        "rep_4gram_rate": 0.6129,
+        "collapsed": true
+      }
+    },
+    {
+      "prompt": "def binary_search(arr, target):\n    \"\"\"Return index of target in sorted list arr, or -1.\"\"\"\n    left, right = 0, len(arr) - 1\n",
+      "greedy_text": "The following is a list of the 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1042,
+        "distinct_2": 0.1053,
+        "distinct_3": 0.1064,
+        "rep_4gram_rate": 0.8925,
+        "collapsed": true
+      },
+      "sample_text": "So, this is a true example of a 3.1% chance that the 3rd XD-1530 will be 2005. Since the 1970s, the U.S. has become the most popular and most popular operating system in the world.",
+      "sample_metrics": {
+        "len": 62,
+        "stopped_cleanly": true,
+        "hit_nonfinite": false,
+        "distinct_1": 0.6452,
+        "distinct_2": 0.9508,
+        "distinct_3": 1.0,
+        "rep_4gram_rate": 0.0,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "The difference between weather and climate is that weather refers to",
+      "greedy_text": " the weather. The weather is the weather, the weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is the weather. The weather is",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.0625,
+        "distinct_2": 0.0842,
+        "distinct_3": 0.1064,
+        "rep_4gram_rate": 0.8817,
+        "collapsed": true
+      },
+      "sample_text": " the weather in the form of the Earth's atmosphere, the atmosphere and the Earth's surface. This is why the Earth is so special to its surface. For this reason, the Earth has a very long life and it is a very small life. The Earth is a very small planet. There are two types of planets which are stars. These are stars. The Earth is the only planets, which are stars. The Earth is the smallest planet in the Earth's crust. The",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.4375,
+        "distinct_2": 0.7158,
+        "distinct_3": 0.8617,
+        "rep_4gram_rate": 0.0753,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "Once upon a time, in a quiet mountain village surrounded by pine forests,",
+      "greedy_text": " the forest was a place of great importance for the people. The forest was a place of great importance for the people. The forest was a place of great importance for the people. The forest was a place of great importance for the people. The forest was a place of great importance for the people. The forest was a place of great importance for the people. The forest was a place of great importance for the people. The forest was a place of great importance for the people.",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.125,
+        "distinct_2": 0.1368,
+        "distinct_3": 0.1383,
+        "rep_4gram_rate": 0.8602,
+        "collapsed": true
+      },
+      "sample_text": " the forest was built on the banks of the local highlands.\nIn the middle of the 18th century, the town was moved to a remote area of the city. It was a small village and the town was a bit larger than the town. At the end of the 19th century, it was called the \u201cSisteria\u201d because it was a part of the town\u2019s history. It is also known as the \u201cSisteria\u201d because it",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.5417,
+        "distinct_2": 0.7579,
+        "distinct_3": 0.8936,
+        "rep_4gram_rate": 0.0645,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "Newton's second law of motion states that the net force acting on an object",
+      "greedy_text": " is equal to the force acting on a particle. The force acting on a particle is equal to the force acting on a particle. The force acting on a particle is equal to the force acting on a particle. The force acting on a particle is equal to the force acting on a particle. The force acting on a particle is equal to the force acting on a particle. The force acting on a particle is equal to the force acting on a particle. The force acting on a particle",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1146,
+        "distinct_2": 0.1263,
+        "distinct_3": 0.1383,
+        "rep_4gram_rate": 0.8495,
+        "collapsed": true
+      },
+      "sample_text": " is proportional to the force acting on an object. The sum of the force and the force acting on an object is equal to the force acting on a piece of material. The same principle applies to a person. The acceleration of a person is proportional to the force acting on a piece of material. The force of an object is equal to the force acting on a piece of material. The force of an object is equal to the force acting on a piece of material. The force of",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.2396,
+        "distinct_2": 0.3895,
+        "distinct_3": 0.4681,
+        "rep_4gram_rate": 0.4946,
+        "collapsed": true
+      }
+    },
+    {
+      "prompt": "When designing a reliable distributed database, engineers must carefully balance",
+      "greedy_text": " the requirements of the database and the requirements of the database. The goal of this research is to provide a better understanding of the database and the tools that are used to perform the analysis. The results of this research are presented in a paper titled \"The Database of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data of the Data",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3229,
+        "distinct_2": 0.4421,
+        "distinct_3": 0.5,
+        "rep_4gram_rate": 0.4624,
+        "collapsed": true
+      },
+      "sample_text": " the possibility of how to manage the most cost-effective and most efficient data sources. Because of the increasing complexity of the system, the cost of information, and the complexity of the data, the precision of the system is critical. By having a data analysis system, the system is able to efficiently achieve a complete, well-documented, and well-documented data. This approach is effective in the long run.\nThe second step is to realize the critical nature of the data and to build",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.4896,
+        "distinct_2": 0.8421,
+        "distinct_3": 0.9362,
+        "rep_4gram_rate": 0.0,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "DNA carries genetic instructions in all living organisms through four chemical bases:",
+      "greedy_text": " DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA,",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.0208,
+        "distinct_2": 0.0211,
+        "distinct_3": 0.0213,
+        "rep_4gram_rate": 0.9785,
+        "collapsed": true
+      },
+      "sample_text": " DNA, DNA, DNA, DNA, DNA, DNA, DNA, DNA, and DNA.\nChemistry, Issue 1, Medicine, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemical Properties, Chemical Properties, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry, Chemistry,",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1354,
+        "distinct_2": 0.2,
+        "distinct_3": 0.234,
+        "rep_4gram_rate": 0.7312,
+        "collapsed": true
+      }
+    },
+    {
+      "prompt": "In economics, inflation occurs when the general price level of goods and services",
+      "greedy_text": " is low. The price level of goods and services is low. The price level of goods and services is low. The price level of goods and services is low. The price level of goods and services is low. The price level of goods and services is low. The price level of goods and services is low. The price level of goods and services is low. The price level of goods and services is low. The price level of goods and services is low. The price level",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1042,
+        "distinct_2": 0.1053,
+        "distinct_3": 0.1064,
+        "rep_4gram_rate": 0.8925,
+        "collapsed": true
+      },
+      "sample_text": " is high and the level of output in the economy increases. In this case, the price of goods and services is low and the price of goods and services is low. This is also the case with the \"low income\" in the economy. In the last example, the price of goods and services is low and the price of goods and services is low. This is why the price of goods and services is high. In this example, the price of goods and services is low",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3021,
+        "distinct_2": 0.4842,
+        "distinct_3": 0.5745,
+        "rep_4gram_rate": 0.3656,
+        "collapsed": true
+      }
+    }
+  ]
+}

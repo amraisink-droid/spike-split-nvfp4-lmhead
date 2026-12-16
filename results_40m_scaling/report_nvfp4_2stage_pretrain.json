@@ -1,0 +1,1115 @@
+{
+  "arm": "nvfp4_2stage",
+  "steps": 12208,
+  "lr_total_steps": 12208,
+  "tokens_total": 800063488,
+  "diverged_early": false,
+  "elapsed_s": 3952.0,
+  "median_ms_per_step": 321.27,
+  "median_tok_per_s": 203990.4,
+  "peak_alloc_gb": 13.68,
+  "nan_steps": 0,
+  "grad_spikes_gt5": 1,
+  "receipt": {
+    "arm_ce_calls": 48832,
+    "nvfp4_dh_native_fp32": true,
+    "nvfp4_dw_native_fp32": true,
+    "nvfp4_dw_scratches_allocated": 0,
+    "residual_w_stage2": true
+  },
+  "final_full_val_fw_loss": 3.52812,
+  "final_full_val_fw_ppl": 34.06,
+  "final_full_wt2_loss": 4.14431,
+  "final_full_wt2_ppl": 63.074,
+  "freq_buckets_and_logits": {
+    "freq_bucket_ce": {
+      "top_1k": {
+        "ce": 2.5391,
+        "tokens": 341823
+      },
+      "mid_1k_10k": {
+        "ce": 4.86448,
+        "tokens": 124979
+      },
+      "tail_10k_50k": {
+        "ce": 6.17599,
+        "tokens": 55819
+      },
+      "seen_rare_gt_50k": {
+        "ce": 11.4255,
+        "tokens": 1628
+      },
+      "unseen_zero_train": {
+        "ce": 13.59415,
+        "tokens": 39
+      }
+    },
+    "eval_logit_abs_max": 27.5,
+    "eval_logit_std_mean": 3.327
+  },
+  "base_gen_summary": {
+    "greedy_collapse_count": 12,
+    "sample_collapse_count": 4,
+    "sample_mean_distinct2": 0.5991,
+    "sample_mean_rep4": 0.2563
+  },
+  "eval_curve": [
+    {
+      "step": 0,
+      "tokens_m": 0.0,
+      "val_fw_loss": 12.03194,
+      "val_fw_ppl": 168037.54,
+      "wt2_ppl": 170396.55
+    },
+    {
+      "step": 1526,
+      "tokens_m": 100.01,
+      "val_fw_loss": 4.25327,
+      "val_fw_ppl": 70.34,
+      "wt2_loss": 5.12527,
+      "wt2_ppl": 168.22
+    },
+    {
+      "step": 3052,
+      "tokens_m": 200.02,
+      "val_fw_loss": 3.93556,
+      "val_fw_ppl": 51.19,
+      "wt2_loss": 4.69053,
+      "wt2_ppl": 108.91
+    },
+    {
+      "step": 4578,
+      "tokens_m": 300.02,
+      "val_fw_loss": 3.79668,
+      "val_fw_ppl": 44.55,
+      "wt2_loss": 4.47811,
+      "wt2_ppl": 88.07
+    },
+    {
+      "step": 6104,
+      "tokens_m": 400.03,
+      "val_fw_loss": 3.701,
+      "val_fw_ppl": 40.49,
+      "wt2_loss": 4.38317,
+      "wt2_ppl": 80.09
+    },
+    {
+      "step": 7630,
+      "tokens_m": 500.04,
+      "val_fw_loss": 3.62339,
+      "val_fw_ppl": 37.46,
+      "wt2_loss": 4.28478,
+      "wt2_ppl": 72.59
+    },
+    {
+      "step": 9156,
+      "tokens_m": 600.05,
+      "val_fw_loss": 3.56993,
+      "val_fw_ppl": 35.51,
+      "wt2_loss": 4.21167,
+      "wt2_ppl": 67.47
+    },
+    {
+      "step": 10682,
+      "tokens_m": 700.06,
+      "val_fw_loss": 3.52448,
+      "val_fw_ppl": 33.94,
+      "wt2_loss": 4.16696,
+      "wt2_ppl": 64.52
+    },
+    {
+      "step": 12208,
+      "tokens_m": 800.06,
+      "val_fw_loss": 3.50266,
+      "val_fw_ppl": 33.2,
+      "wt2_loss": 4.14431,
+      "wt2_ppl": 63.07
+    }
+  ],
+  "train_curve": [
+    {
+      "step": 200,
+      "tokens_m": 13.11,
+      "train_loss": 8.19141,
+      "lr": 0.0003,
+      "gnorm_preclip": 0.6752,
+      "lm_head_gnorm_preclip": 0.2196,
+      "W_rms": 0.5734,
+      "W_aniso": 0.5684,
+      "ms_step": 321.1
+    },
+    {
+      "step": 400,
+      "tokens_m": 26.21,
+      "train_loss": 5.81244,
+      "lr": 0.0006,
+      "gnorm_preclip": 0.5545,
+      "lm_head_gnorm_preclip": 0.2508,
+      "W_rms": 0.9435,
+      "W_aniso": 0.79218,
+      "ms_step": 321.6
+    },
+    {
+      "step": 600,
+      "tokens_m": 39.32,
+      "train_loss": 5.26131,
+      "lr": 0.0005996,
+      "gnorm_preclip": 0.4777,
+      "lm_head_gnorm_preclip": 0.1883,
+      "W_rms": 1.1784,
+      "W_aniso": 0.83488,
+      "ms_step": 321.4
+    },
+    {
+      "step": 800,
+      "tokens_m": 52.43,
+      "train_loss": 4.90784,
+      "lr": 0.0005985,
+      "gnorm_preclip": 0.4593,
+      "lm_head_gnorm_preclip": 0.2021,
+      "W_rms": 1.3232,
+      "W_aniso": 0.85225,
+      "ms_step": 320.9
+    },
+    {
+      "step": 1000,
+      "tokens_m": 65.54,
+      "train_loss": 4.68696,
+      "lr": 0.0005966,
+      "gnorm_preclip": 0.3901,
+      "lm_head_gnorm_preclip": 0.2127,
+      "W_rms": 1.4197,
+      "W_aniso": 0.86136,
+      "ms_step": 321.6
+    },
+    {
+      "step": 1200,
+      "tokens_m": 78.64,
+      "train_loss": 4.49201,
+      "lr": 0.0005939,
+      "gnorm_preclip": 0.3369,
+      "lm_head_gnorm_preclip": 0.187,
+      "W_rms": 1.4896,
+      "W_aniso": 0.86708,
+      "ms_step": 321.2
+    },
+    {
+      "step": 1400,
+      "tokens_m": 91.75,
+      "train_loss": 4.38517,
+      "lr": 0.0005905,
+      "gnorm_preclip": 0.3567,
+      "lm_head_gnorm_preclip": 0.1904,
+      "W_rms": 1.5582,
+      "W_aniso": 0.87147,
+      "ms_step": 320.8
+    },
+    {
+      "step": 1600,
+      "tokens_m": 104.86,
+      "train_loss": 4.32289,
+      "lr": 0.0005864,
+      "gnorm_preclip": 0.3616,
+      "lm_head_gnorm_preclip": 0.2112,
+      "W_rms": 1.6209,
+      "W_aniso": 0.87499,
+      "ms_step": 321.6
+    },
+    {
+      "step": 1800,
+      "tokens_m": 117.96,
+      "train_loss": 4.22787,
+      "lr": 0.0005815,
+      "gnorm_preclip": 0.3264,
+      "lm_head_gnorm_preclip": 0.1837,
+      "W_rms": 1.6495,
+      "W_aniso": 0.87778,
+      "ms_step": 321.2
+    },
+    {
+      "step": 2000,
+      "tokens_m": 131.07,
+      "train_loss": 4.20306,
+      "lr": 0.0005759,
+      "gnorm_preclip": 0.3958,
+      "lm_head_gnorm_preclip": 0.271,
+      "W_rms": 1.6912,
+      "W_aniso": 0.88009,
+      "ms_step": 320.8
+    },
+    {
+      "step": 2200,
+      "tokens_m": 144.18,
+      "train_loss": 4.10615,
+      "lr": 0.0005697,
+      "gnorm_preclip": 0.3336,
+      "lm_head_gnorm_preclip": 0.2051,
+      "W_rms": 1.7253,
+      "W_aniso": 0.88219,
+      "ms_step": 321.6
+    },
+    {
+      "step": 2400,
+      "tokens_m": 157.29,
+      "train_loss": 4.11801,
+      "lr": 0.0005627,
+      "gnorm_preclip": 0.3282,
+      "lm_head_gnorm_preclip": 0.2173,
+      "W_rms": 1.7649,
+      "W_aniso": 0.88362,
+      "ms_step": 321.4
+    },
+    {
+      "step": 2600,
+      "tokens_m": 170.39,
+      "train_loss": 4.05031,
+      "lr": 0.0005551,
+      "gnorm_preclip": 0.3336,
+      "lm_head_gnorm_preclip": 0.2144,
+      "W_rms": 1.805,
+      "W_aniso": 0.88499,
+      "ms_step": 320.7
+    },
+    {
+      "step": 2800,
+      "tokens_m": 183.5,
+      "train_loss": 4.05958,
+      "lr": 0.0005468,
+      "gnorm_preclip": 0.3214,
+      "lm_head_gnorm_preclip": 0.2078,
+      "W_rms": 1.8405,
+      "W_aniso": 0.88604,
+      "ms_step": 321.5
+    },
+    {
+      "step": 3000,
+      "tokens_m": 196.61,
+      "train_loss": 3.96608,
+      "lr": 0.000538,
+      "gnorm_preclip": 0.3369,
+      "lm_head_gnorm_preclip": 0.2301,
+      "W_rms": 1.8773,
+      "W_aniso": 0.88648,
+      "ms_step": 321.1
+    },
+    {
+      "step": 3200,
+      "tokens_m": 209.72,
+      "train_loss": 3.99963,
+      "lr": 0.0005285,
+      "gnorm_preclip": 0.408,
+      "lm_head_gnorm_preclip": 0.2705,
+      "W_rms": 1.9135,
+      "W_aniso": 0.88726,
+      "ms_step": 320.7
+    },
+    {
+      "step": 3400,
+      "tokens_m": 222.82,
+      "train_loss": 3.93865,
+      "lr": 0.0005185,
+      "gnorm_preclip": 0.3619,
+      "lm_head_gnorm_preclip": 0.2276,
+      "W_rms": 1.9503,
+      "W_aniso": 0.88747,
+      "ms_step": 321.6
+    },
+    {
+      "step": 3600,
+      "tokens_m": 235.93,
+      "train_loss": 3.93973,
+      "lr": 0.000508,
+      "gnorm_preclip": 0.3179,
+      "lm_head_gnorm_preclip": 0.2117,
+      "W_rms": 1.9807,
+      "W_aniso": 0.88796,
+      "ms_step": 321.2
+    },
+    {
+      "step": 3800,
+      "tokens_m": 249.04,
+      "train_loss": 3.91036,
+      "lr": 0.0004969,
+      "gnorm_preclip": 0.35,
+      "lm_head_gnorm_preclip": 0.24,
+      "W_rms": 2.0106,
+      "W_aniso": 0.88836,
+      "ms_step": 320.7
+    },
+    {
+      "step": 4000,
+      "tokens_m": 262.14,
+      "train_loss": 3.87374,
+      "lr": 0.0004854,
+      "gnorm_preclip": 0.3207,
+      "lm_head_gnorm_preclip": 0.2211,
+      "W_rms": 2.0427,
+      "W_aniso": 0.88876,
+      "ms_step": 321.5
+    },
+    {
+      "step": 4200,
+      "tokens_m": 275.25,
+      "train_loss": 3.88718,
+      "lr": 0.0004734,
+      "gnorm_preclip": 0.3233,
+      "lm_head_gnorm_preclip": 0.2238,
+      "W_rms": 2.0699,
+      "W_aniso": 0.88889,
+      "ms_step": 321.2
+    },
+    {
+      "step": 4400,
+      "tokens_m": 288.36,
+      "train_loss": 3.82643,
+      "lr": 0.0004611,
+      "gnorm_preclip": 0.3596,
+      "lm_head_gnorm_preclip": 0.2562,
+      "W_rms": 2.0903,
+      "W_aniso": 0.88934,
+      "ms_step": 320.6
+    },
+    {
+      "step": 4600,
+      "tokens_m": 301.47,
+      "train_loss": 3.8759,
+      "lr": 0.0004483,
+      "gnorm_preclip": 0.3367,
+      "lm_head_gnorm_preclip": 0.231,
+      "W_rms": 2.1071,
+      "W_aniso": 0.88972,
+      "ms_step": 321.6
+    },
+    {
+      "step": 4800,
+      "tokens_m": 314.57,
+      "train_loss": 3.817,
+      "lr": 0.0004352,
+      "gnorm_preclip": 0.3169,
+      "lm_head_gnorm_preclip": 0.2192,
+      "W_rms": 2.1193,
+      "W_aniso": 0.89016,
+      "ms_step": 321.2
+    },
+    {
+      "step": 5000,
+      "tokens_m": 327.68,
+      "train_loss": 3.86369,
+      "lr": 0.0004219,
+      "gnorm_preclip": 0.346,
+      "lm_head_gnorm_preclip": 0.2435,
+      "W_rms": 2.1297,
+      "W_aniso": 0.89055,
+      "ms_step": 320.8
+    },
+    {
+      "step": 5200,
+      "tokens_m": 340.79,
+      "train_loss": 3.77944,
+      "lr": 0.0004082,
+      "gnorm_preclip": 0.3335,
+      "lm_head_gnorm_preclip": 0.2356,
+      "W_rms": 2.1348,
+      "W_aniso": 0.89117,
+      "ms_step": 321.4
+    },
+    {
+      "step": 5400,
+      "tokens_m": 353.89,
+      "train_loss": 3.81914,
+      "lr": 0.0003944,
+      "gnorm_preclip": 0.3282,
+      "lm_head_gnorm_preclip": 0.2339,
+      "W_rms": 2.1455,
+      "W_aniso": 0.89124,
+      "ms_step": 321.2
+    },
+    {
+      "step": 5600,
+      "tokens_m": 367.0,
+      "train_loss": 3.76448,
+      "lr": 0.0003803,
+      "gnorm_preclip": 0.4123,
+      "lm_head_gnorm_preclip": 0.3126,
+      "W_rms": 2.1539,
+      "W_aniso": 0.89155,
+      "ms_step": 320.7
+    },
+    {
+      "step": 5800,
+      "tokens_m": 380.11,
+      "train_loss": 3.76926,
+      "lr": 0.0003662,
+      "gnorm_preclip": 0.3291,
+      "lm_head_gnorm_preclip": 0.2263,
+      "W_rms": 2.1614,
+      "W_aniso": 0.89168,
+      "ms_step": 321.6
+    },
+    {
+      "step": 6000,
+      "tokens_m": 393.22,
+      "train_loss": 3.71836,
+      "lr": 0.0003519,
+      "gnorm_preclip": 0.3685,
+      "lm_head_gnorm_preclip": 0.2647,
+      "W_rms": 2.1672,
+      "W_aniso": 0.89174,
+      "ms_step": 321.2
+    },
+    {
+      "step": 6200,
+      "tokens_m": 406.32,
+      "train_loss": 3.74495,
+      "lr": 0.0003375,
+      "gnorm_preclip": 0.4181,
+      "lm_head_gnorm_preclip": 0.3086,
+      "W_rms": 2.1671,
+      "W_aniso": 0.89199,
+      "ms_step": 320.7
+    },
+    {
+      "step": 6400,
+      "tokens_m": 419.43,
+      "train_loss": 3.70895,
+      "lr": 0.0003232,
+      "gnorm_preclip": 0.3618,
+      "lm_head_gnorm_preclip": 0.2634,
+      "W_rms": 2.1693,
+      "W_aniso": 0.8923,
+      "ms_step": 321.5
+    },
+    {
+      "step": 6600,
+      "tokens_m": 432.54,
+      "train_loss": 3.71993,
+      "lr": 0.0003088,
+      "gnorm_preclip": 0.4389,
+      "lm_head_gnorm_preclip": 0.3193,
+      "W_rms": 2.1734,
+      "W_aniso": 0.89238,
+      "ms_step": 321.2
+    },
+    {
+      "step": 6800,
+      "tokens_m": 445.64,
+      "train_loss": 3.7105,
+      "lr": 0.0002945,
+      "gnorm_preclip": 0.3954,
+      "lm_head_gnorm_preclip": 0.2926,
+      "W_rms": 2.1764,
+      "W_aniso": 0.89246,
+      "ms_step": 320.8
+    },
+    {
+      "step": 7000,
+      "tokens_m": 458.75,
+      "train_loss": 3.67953,
+      "lr": 0.0002804,
+      "gnorm_preclip": 0.3632,
+      "lm_head_gnorm_preclip": 0.2485,
+      "W_rms": 2.1744,
+      "W_aniso": 0.89271,
+      "ms_step": 321.5
+    },
+    {
+      "step": 7200,
+      "tokens_m": 471.86,
+      "train_loss": 3.71825,
+      "lr": 0.0002663,
+      "gnorm_preclip": 0.406,
+      "lm_head_gnorm_preclip": 0.3041,
+      "W_rms": 2.174,
+      "W_aniso": 0.893,
+      "ms_step": 321.2
+    },
+    {
+      "step": 7400,
+      "tokens_m": 484.97,
+      "train_loss": 3.64703,
+      "lr": 0.0002524,
+      "gnorm_preclip": 0.3828,
+      "lm_head_gnorm_preclip": 0.2646,
+      "W_rms": 2.1727,
+      "W_aniso": 0.89326,
+      "ms_step": 320.7
+    },
+    {
+      "step": 7600,
+      "tokens_m": 498.07,
+      "train_loss": 3.7101,
+      "lr": 0.0002388,
+      "gnorm_preclip": 0.3507,
+      "lm_head_gnorm_preclip": 0.2413,
+      "W_rms": 2.175,
+      "W_aniso": 0.89332,
+      "ms_step": 321.5
+    },
+    {
+      "step": 7800,
+      "tokens_m": 511.18,
+      "train_loss": 3.6547,
+      "lr": 0.0002254,
+      "gnorm_preclip": 0.3509,
+      "lm_head_gnorm_preclip": 0.2417,
+      "W_rms": 2.175,
+      "W_aniso": 0.89353,
+      "ms_step": 321.3
+    },
+    {
+      "step": 8000,
+      "tokens_m": 524.29,
+      "train_loss": 3.68445,
+      "lr": 0.0002123,
+      "gnorm_preclip": 0.475,
+      "lm_head_gnorm_preclip": 0.342,
+      "W_rms": 2.172,
+      "W_aniso": 0.8938,
+      "ms_step": 320.7
+    },
+    {
+      "step": 8200,
+      "tokens_m": 537.4,
+      "train_loss": 3.62722,
+      "lr": 0.0001996,
+      "gnorm_preclip": 0.364,
+      "lm_head_gnorm_preclip": 0.2522,
+      "W_rms": 2.1696,
+      "W_aniso": 0.89405,
+      "ms_step": 321.6
+    },
+    {
+      "step": 8400,
+      "tokens_m": 550.5,
+      "train_loss": 3.66083,
+      "lr": 0.0001872,
+      "gnorm_preclip": 0.3647,
+      "lm_head_gnorm_preclip": 0.2514,
+      "W_rms": 2.166,
+      "W_aniso": 0.89439,
+      "ms_step": 321.3
+    },
+    {
+      "step": 8600,
+      "tokens_m": 563.61,
+      "train_loss": 3.62619,
+      "lr": 0.0001752,
+      "gnorm_preclip": 0.3535,
+      "lm_head_gnorm_preclip": 0.2412,
+      "W_rms": 2.1633,
+      "W_aniso": 0.89467,
+      "ms_step": 320.8
+    },
+    {
+      "step": 8800,
+      "tokens_m": 576.72,
+      "train_loss": 3.62315,
+      "lr": 0.0001636,
+      "gnorm_preclip": 0.3761,
+      "lm_head_gnorm_preclip": 0.2661,
+      "W_rms": 2.1596,
+      "W_aniso": 0.89497,
+      "ms_step": 321.5
+    },
+    {
+      "step": 9000,
+      "tokens_m": 589.82,
+      "train_loss": 3.63182,
+      "lr": 0.0001526,
+      "gnorm_preclip": 0.5497,
+      "lm_head_gnorm_preclip": 0.3979,
+      "W_rms": 2.1581,
+      "W_aniso": 0.89525,
+      "ms_step": 321.2
+    },
+    {
+      "step": 9200,
+      "tokens_m": 602.93,
+      "train_loss": 3.58503,
+      "lr": 0.000142,
+      "gnorm_preclip": 0.3897,
+      "lm_head_gnorm_preclip": 0.2695,
+      "W_rms": 2.1565,
+      "W_aniso": 0.89549,
+      "ms_step": 320.7
+    },
+    {
+      "step": 9400,
+      "tokens_m": 616.04,
+      "train_loss": 3.62637,
+      "lr": 0.000132,
+      "gnorm_preclip": 0.374,
+      "lm_head_gnorm_preclip": 0.2596,
+      "W_rms": 2.1558,
+      "W_aniso": 0.89567,
+      "ms_step": 321.5
+    },
+    {
+      "step": 9600,
+      "tokens_m": 629.15,
+      "train_loss": 3.57179,
+      "lr": 0.0001225,
+      "gnorm_preclip": 0.5813,
+      "lm_head_gnorm_preclip": 0.4108,
+      "W_rms": 2.1546,
+      "W_aniso": 0.89581,
+      "ms_step": 321.2
+    },
+    {
+      "step": 9800,
+      "tokens_m": 642.25,
+      "train_loss": 3.62544,
+      "lr": 0.0001136,
+      "gnorm_preclip": 0.4209,
+      "lm_head_gnorm_preclip": 0.3022,
+      "W_rms": 2.1519,
+      "W_aniso": 0.89599,
+      "ms_step": 320.8
+    },
+    {
+      "step": 10000,
+      "tokens_m": 655.36,
+      "train_loss": 3.58193,
+      "lr": 0.0001053,
+      "gnorm_preclip": 0.3955,
+      "lm_head_gnorm_preclip": 0.2745,
+      "W_rms": 2.1499,
+      "W_aniso": 0.89617,
+      "ms_step": 321.5
+    },
+    {
+      "step": 10200,
+      "tokens_m": 668.47,
+      "train_loss": 3.62522,
+      "lr": 9.77e-05,
+      "gnorm_preclip": 0.3717,
+      "lm_head_gnorm_preclip": 0.2586,
+      "W_rms": 2.148,
+      "W_aniso": 0.89633,
+      "ms_step": 321.1
+    },
+    {
+      "step": 10400,
+      "tokens_m": 681.57,
+      "train_loss": 3.5267,
+      "lr": 9.07e-05,
+      "gnorm_preclip": 0.4746,
+      "lm_head_gnorm_preclip": 0.3293,
+      "W_rms": 2.1472,
+      "W_aniso": 0.89647,
+      "ms_step": 320.7
+    },
+    {
+      "step": 10600,
+      "tokens_m": 694.68,
+      "train_loss": 3.59763,
+      "lr": 8.44e-05,
+      "gnorm_preclip": 0.4183,
+      "lm_head_gnorm_preclip": 0.2896,
+      "W_rms": 2.1456,
+      "W_aniso": 0.89665,
+      "ms_step": 321.5
+    },
+    {
+      "step": 10800,
+      "tokens_m": 707.79,
+      "train_loss": 3.54783,
+      "lr": 7.88e-05,
+      "gnorm_preclip": 0.3667,
+      "lm_head_gnorm_preclip": 0.2487,
+      "W_rms": 2.1439,
+      "W_aniso": 0.89681,
+      "ms_step": 321.1
+    },
+    {
+      "step": 11000,
+      "tokens_m": 720.9,
+      "train_loss": 3.55616,
+      "lr": 7.38e-05,
+      "gnorm_preclip": 0.3772,
+      "lm_head_gnorm_preclip": 0.258,
+      "W_rms": 2.1423,
+      "W_aniso": 0.89695,
+      "ms_step": 320.7
+    },
+    {
+      "step": 11200,
+      "tokens_m": 734.0,
+      "train_loss": 3.55336,
+      "lr": 6.97e-05,
+      "gnorm_preclip": 0.4072,
+      "lm_head_gnorm_preclip": 0.2799,
+      "W_rms": 2.1418,
+      "W_aniso": 0.89706,
+      "ms_step": 321.5
+    },
+    {
+      "step": 11400,
+      "tokens_m": 747.11,
+      "train_loss": 3.52732,
+      "lr": 6.62e-05,
+      "gnorm_preclip": 0.4212,
+      "lm_head_gnorm_preclip": 0.2822,
+      "W_rms": 2.1408,
+      "W_aniso": 0.89717,
+      "ms_step": 321.1
+    },
+    {
+      "step": 11600,
+      "tokens_m": 760.22,
+      "train_loss": 3.54275,
+      "lr": 6.35e-05,
+      "gnorm_preclip": 0.3812,
+      "lm_head_gnorm_preclip": 0.2487,
+      "W_rms": 2.1406,
+      "W_aniso": 0.89726,
+      "ms_step": 320.7
+    },
+    {
+      "step": 11800,
+      "tokens_m": 773.32,
+      "train_loss": 3.51973,
+      "lr": 6.16e-05,
+      "gnorm_preclip": 0.3791,
+      "lm_head_gnorm_preclip": 0.2527,
+      "W_rms": 2.1393,
+      "W_aniso": 0.89736,
+      "ms_step": 321.4
+    },
+    {
+      "step": 12000,
+      "tokens_m": 786.43,
+      "train_loss": 3.55346,
+      "lr": 6.04e-05,
+      "gnorm_preclip": 0.3782,
+      "lm_head_gnorm_preclip": 0.2479,
+      "W_rms": 2.1382,
+      "W_aniso": 0.89746,
+      "ms_step": 321.1
+    },
+    {
+      "step": 12200,
+      "tokens_m": 799.54,
+      "train_loss": 3.51846,
+      "lr": 6e-05,
+      "gnorm_preclip": 0.4253,
+      "lm_head_gnorm_preclip": 0.2793,
+      "W_rms": 2.1378,
+      "W_aniso": 0.89754,
+      "ms_step": 320.7
+    },
+    {
+      "step": 12208,
+      "tokens_m": 800.06,
+      "train_loss": 3.55597,
+      "lr": 6e-05,
+      "gnorm_preclip": 0.3815,
+      "lm_head_gnorm_preclip": 0.256,
+      "W_rms": 2.1378,
+      "W_aniso": 0.89754,
+      "ms_step": 321.5
+    }
+  ],
+  "base_generations": [
+    {
+      "prompt": "Photosynthesis is the biological process by which green plants",
+      "greedy_text": " use sunlight to produce energy. The process is called photosynthesis. The photosynthesis process is the process by which plants use sunlight to produce energy. The photosynthesis process is the process by which plants use sunlight to produce energy. The photosynthesis process is the process by which plants use sunlight to produce energy. The photosynthesis process is the process by which plants use sunlight to produce energy. The photosynthesis process is the process by which plants use sunlight to produce energy. The photosynthesis",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1667,
+        "distinct_2": 0.2105,
+        "distinct_3": 0.2447,
+        "rep_4gram_rate": 0.7419,
+        "collapsed": true
+      },
+      "sample_text": " absorb sunlight from their leaves.\n- A typical plant in a house, such as a flower or tree, is a person.",
+      "sample_metrics": {
+        "len": 25,
+        "stopped_cleanly": true,
+        "hit_nonfinite": false,
+        "distinct_1": 0.88,
+        "distinct_2": 1.0,
+        "distinct_3": 1.0,
+        "rep_4gram_rate": 0.0,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "The Industrial Revolution began in Britain in the late 18th century because",
+      "greedy_text": " of the growing demand for raw materials. The Industrial Revolution was a period of rapid industrialization and industrialization. The Industrial Revolution was a period of rapid industrialization and industrialization. The Industrial Revolution was a period of rapid industrialization and industrialization. The Industrial Revolution was a period of rapid industrialization and industrialization. The Industrial Revolution was a period of rapid industrialization and industrialization. The Industrial Revolution was a period of rapid industrialization and industrialization. The Industrial Revolution was",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1875,
+        "distinct_2": 0.2105,
+        "distinct_3": 0.2234,
+        "rep_4gram_rate": 0.7742,
+        "collapsed": true
+      },
+      "sample_text": " the ideas of the British were not based on the original ideas of the British. The Industrial Revolution began in the 17th century and the industrial revolution began in the 18th century when the first steam-powered steam locomotive was invented by Sir Henry Robert of Calais. The Industrial Revolution began in the 18th century when the British built an iron factory and produced iron cars. The Industrial Revolution started in the 18th century and the Industrial Revolution began",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.4688,
+        "distinct_2": 0.6316,
+        "distinct_3": 0.7128,
+        "rep_4gram_rate": 0.2151,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "In computer science, a hash table provides average O(1) lookup time by",
+      "greedy_text": " a factor of 100. The result is a 10000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1042,
+        "distinct_2": 0.1263,
+        "distinct_3": 0.1383,
+        "rep_4gram_rate": 0.8495,
+        "collapsed": true
+      },
+      "sample_text": " which a index is compared to the actual hash table. A hash table is a small table with a hash table in the form of a hash table, which can be used to store the value of a value for a given value. A hash table is a set of values for a value that is a set of values, which is used to store the value of a value for a particular value. The table is a set of values for the value of a value, which is used",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3125,
+        "distinct_2": 0.5789,
+        "distinct_3": 0.7234,
+        "rep_4gram_rate": 0.2043,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "Water boils at 100 degrees Celsius at sea level, however on top of a high mountain",
+      "greedy_text": ", the water is 100 degrees Celsius warmer than the surface. The water is 100 degrees Celsius warmer than the surface, and the water is 100 degrees Celsius warmer than the surface. The water is 100 degrees Celsius warmer than the surface, and the water is 100 degrees Celsius warmer than the surface. The water is 100 degrees Celsius warmer than the surface, and the water is 100 degrees",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1562,
+        "distinct_2": 0.2,
+        "distinct_3": 0.2128,
+        "rep_4gram_rate": 0.7742,
+        "collapsed": true
+      },
+      "sample_text": ", it has been a major impact on the Gulf of Mexico.\nThe world's largest ocean is located on the western coast of Mexico, and the largest in the Pacific Ocean. It is the largest in the world, and the deepest in the world. The ocean is at the bottom of the ocean, and it is one of the most important ocean regions on Earth. The ocean is a very large part of the ocean, and it has been a major influence on the weather.\nThe",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.4375,
+        "distinct_2": 0.7263,
+        "distinct_3": 0.8617,
+        "rep_4gram_rate": 0.0753,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "To solve the linear equation 3x + 7 = 22, we first",
+      "greedy_text": " need to find the equation of the linear equation 3x + 7 = 22. We then need to find the equation of the linear equation 3x + 7 = 22. We then need to find the equation of the linear equation 3x + 7 = 22. We then need to find the equation of the linear equation 3x + 7 = 22. We then need to find the equation of the linear",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1771,
+        "distinct_2": 0.2316,
+        "distinct_3": 0.234,
+        "rep_4gram_rate": 0.7634,
+        "collapsed": true
+      },
+      "sample_text": " need to find the equation of the linear equation 2x + 7 = 12, and then find the equation of the linear equation 2x + 7 = 12, and then find the equation of the linear equation 3x + 7 = 12.\nWe then find the equation of the linear equation 3x + 7 = 12, and then find the equation of the linear equation 3x + 7 =",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.2083,
+        "distinct_2": 0.2842,
+        "distinct_3": 0.3085,
+        "rep_4gram_rate": 0.6667,
+        "collapsed": true
+      }
+    },
+    {
+      "prompt": "def binary_search(arr, target):\n    \"\"\"Return index of target in sorted list arr, or -1.\"\"\"\n    left, right = 0, len(arr) - 1\n",
+      "greedy_text": "The following is a list of the 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1042,
+        "distinct_2": 0.1053,
+        "distinct_3": 0.1064,
+        "rep_4gram_rate": 0.8925,
+        "collapsed": true
+      },
+      "sample_text": "For example, if the image is in the list of binary words, the following functions are used to store the code to be used to create the binary code:\nThe output of the code is called the format of the code. For example, if the program is in the list of binary words, the code is called the format of the code. If the program is in the list of binary words, the format of the code is called the format of the code. If the program",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3125,
+        "distinct_2": 0.4842,
+        "distinct_3": 0.5638,
+        "rep_4gram_rate": 0.3763,
+        "collapsed": true
+      }
+    },
+    {
+      "prompt": "The difference between weather and climate is that weather refers to",
+      "greedy_text": " the amount of heat that is produced by the atmosphere. The difference between weather and climate is that weather is the amount of heat that is produced by the atmosphere. The difference between weather and climate is that weather is the amount of heat that is produced by the atmosphere. The difference between weather and climate is that weather is the amount of heat that is produced by the atmosphere. The difference between weather and climate is that weather is the amount of heat that is produced by the atmosphere. The",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1667,
+        "distinct_2": 0.2211,
+        "distinct_3": 0.2234,
+        "rep_4gram_rate": 0.7742,
+        "collapsed": true
+      },
+      "sample_text": " the amount of moisture that is in the air that is being released into the atmosphere. This is the basis for the air we breathe. In a warmer world, the air we breathe in is more dense than it is in the air we breathe. This means that the air we breathe in is warmer than the air we breathe in.\nHypersensitivity to sunlight is a common concern. This is a common concern in the U.S. and Europe. This is because people who are",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.4688,
+        "distinct_2": 0.6947,
+        "distinct_3": 0.8085,
+        "rep_4gram_rate": 0.1075,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "Once upon a time, in a quiet mountain village surrounded by pine forests,",
+      "greedy_text": " the village was a place of refuge for the villagers. The village was a place of refuge for the villagers, and the village was a place of refuge for the villagers. The village was a place of refuge for the villagers, and the village was a place of refuge for the villagers. The village was a place of refuge for the villagers, and the village was a place of refuge for the villagers. The village was a place of refuge for the villagers, and the village was a",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1354,
+        "distinct_2": 0.1579,
+        "distinct_3": 0.1702,
+        "rep_4gram_rate": 0.8172,
+        "collapsed": true
+      },
+      "sample_text": " the village was surrounded by trees, and the entire village was divided into two separate small groups. The village had to be formed into a small village. The village was separated from the rest of the village, and the village was divided into two smaller groups. The village was divided into two separate groups: the village was divided into three groups, the village was divided into two separate groups, and the village was divided into two smaller groups. The village was divided into two smaller groups,",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3021,
+        "distinct_2": 0.4632,
+        "distinct_3": 0.5851,
+        "rep_4gram_rate": 0.3226,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "Newton's second law of motion states that the net force acting on an object",
+      "greedy_text": " is the same as the net force acting on the object. The net force acting on an object is the net force acting on the object. The net force acting on an object is the net force acting on the object. The net force acting on an object is the net force acting on the object. The net force acting on an object is the net force acting on the object. The net force acting on an object is the net force acting on an object. The net force acting",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.125,
+        "distinct_2": 0.1684,
+        "distinct_3": 0.2021,
+        "rep_4gram_rate": 0.7742,
+        "collapsed": true
+      },
+      "sample_text": " is proportional to the distance from the sun. The net force acting on an object is the same as the net force acting on the object. The net force acting on an object is the same as the net force acting on an object. The net force acting on an object is the same as the net force acting on an object.\nThe net force acting on an object is called the net force acting on an object. The net force acting on an object is called the net force acting",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.2083,
+        "distinct_2": 0.3053,
+        "distinct_3": 0.3511,
+        "rep_4gram_rate": 0.6022,
+        "collapsed": true
+      }
+    },
+    {
+      "prompt": "When designing a reliable distributed database, engineers must carefully balance",
+      "greedy_text": " the requirements of the database with the requirements of the database. The database must be organized in a way that is consistent with the requirements of the database. The database must be organized in a way that is consistent with the requirements of the database. The database must be organized in a way that is consistent with the requirements of the database. The database must be organized in a way that is consistent with the requirements of the database. The database must be organized in a way that is consistent with",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1667,
+        "distinct_2": 0.2,
+        "distinct_3": 0.2128,
+        "rep_4gram_rate": 0.7742,
+        "collapsed": true
+      },
+      "sample_text": " the need for access to the database, making it a more efficient and secure way of managing the resources of the database.\nIn a system that works for the user, the system must be adaptable to the user and be able to provide a system that will support the user\u2019s needs. This system must be able to adapt to the user\u2019s needs and requirements, and be able to ensure that the system is not inadvertently changed.\nWhen designing a system, engineers must carefully balance the need for",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.4896,
+        "distinct_2": 0.7789,
+        "distinct_3": 0.9043,
+        "rep_4gram_rate": 0.0215,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "DNA carries genetic instructions in all living organisms through four chemical bases:",
+      "greedy_text": " DNA, RNA, and RNA. The DNA is then passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA, where it is passed to the DNA,",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.1354,
+        "distinct_2": 0.1895,
+        "distinct_3": 0.2021,
+        "rep_4gram_rate": 0.7957,
+        "collapsed": true
+      },
+      "sample_text": " sulfur, nitrogen, and oxygen. The next step is to identify the source of the sulfur, sulfur, and oxygen in the cell, and to determine the pathogen's response to the presence of the sulfur. The most common route for the exposure is through the nitrogen cycle. The nitrogen cycle is a linear process, and the ability of the organisms to survive is a critical factor in determining the fate of the organism. The life cycle is a very complex process, and it is a",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.4688,
+        "distinct_2": 0.7895,
+        "distinct_3": 0.9574,
+        "rep_4gram_rate": 0.0,
+        "collapsed": false
+      }
+    },
+    {
+      "prompt": "In economics, inflation occurs when the general price level of goods and services",
+      "greedy_text": " is higher than the price level of goods and services. The price level of goods and services is higher than the price level of goods and services. The price level of goods and services is higher than the price level of goods and services. The price level of goods and services is higher than the price level of goods and services. The price level of goods and services is higher than the price level of goods and services. The price level of goods and services is higher than the price level",
+      "greedy_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.125,
+        "distinct_2": 0.1368,
+        "distinct_3": 0.1489,
+        "rep_4gram_rate": 0.8387,
+        "collapsed": true
+      },
+      "sample_text": " is lower than the real level of the economy. Inflation is a serious problem in the United States because it can cause economic problems in the United States.\n- The United States is the world's largest economy, and its GDP is the world's largest. The United States is the world's largest economy, and its GDP is the world's largest. The United States is the world's largest economy, and its GDP is the world's largest. The United States is the world's",
+      "sample_metrics": {
+        "len": 96,
+        "stopped_cleanly": false,
+        "hit_nonfinite": false,
+        "distinct_1": 0.3438,
+        "distinct_2": 0.4526,
+        "distinct_3": 0.4894,
+        "rep_4gram_rate": 0.4839,
+        "collapsed": true
+      }
+    }
+  ]
+}
